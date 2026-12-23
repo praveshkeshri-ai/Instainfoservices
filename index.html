@@ -1,0 +1,2710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insta Infoservices - Service Management & Billing</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#020617',
+                        },
+                        skybrand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                        },
+                        brand: {
+                            orange: '#f97316',
+                            orangeHover: '#ea580c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 45%, #f8fafc 100%);
+            min-height: 100vh;
+        }
+        /* Smooth hover lift for dashboard stat cards */
+        .stat-card {
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 28px -8px rgba(2, 132, 199, 0.25);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e0f2fe;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #38bdf8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #0284c7;
+        }
+        /* Vertical Scrolling Side Ad Marquee */
+        @keyframes sideAdScroll {
+            0% { transform: translateY(0%); }
+            100% { transform: translateY(-50%); }
+        }
+        .side-ad-track {
+            animation: sideAdScroll 14s linear infinite;
+        }
+        .side-ad-track:hover {
+            animation-play-state: paused;
+        }
+        /* Print Styles */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #print-modal, #print-modal * {
+                visibility: visible;
+            }
+            #print-modal {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0;
+                padding: 0;
+                background: white !important;
+                box-shadow: none !important;
+            }
+            #print-content {
+                border: none !important;
+                box-shadow: none !important;
+                padding: 10px !important;
+                max-width: 100% !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 no-print"></div>
+
+    <!-- Floating Side Scrolling Ad Banner (किनारे चलता हुआ ऐड) -->
+    <aside id="side-ad-widget" class="fixed right-3 top-1/2 -translate-y-1/2 z-40 w-36 bg-white/95 backdrop-blur-md border-2 border-sky-300 rounded-2xl shadow-xl overflow-hidden hidden lg:flex flex-col no-print">
+        <div class="bg-gradient-to-r from-[#0284c7] to-[#0ea5e9] text-white px-2.5 py-1.5 flex items-center justify-between">
+            <span class="text-[9px] font-extrabold uppercase tracking-wider flex items-center gap-1">
+                <i class="fa-solid fa-bullhorn text-amber-300"></i> Offers / Ad
+            </span>
+            <button type="button" onclick="document.getElementById('side-ad-widget').classList.add('hidden')" title="Hide Ad" class="text-white/80 hover:text-white text-xs leading-none">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div class="h-64 overflow-hidden relative bg-gradient-to-b from-sky-50 via-white to-sky-50 px-2 py-2">
+            <div class="side-ad-track flex flex-col gap-2.5">
+                <!-- Ad Items Set 1 -->
+                <div class="bg-white border border-sky-200 rounded-xl p-2 text-center shadow-sm">
+                    <i class="fa-solid fa-hard-drive text-emerald-600 text-sm mb-1"></i>
+                    <p class="text-[10px] font-extrabold text-sky-950 leading-tight">SSD Upgrade</p>
+                    <p class="text-[9px] text-slate-500 mt-0.5">256GB / 512GB Fast Speed!</p>
+                </div>
+                <div class="bg-white border border-amber-200 rounded-xl p-2 text-center shadow-sm">
+                    <i class="fa-solid fa-fill-drip text-amber-600 text-sm mb-1"></i>
+                    <p class="text-[10px] font-extrabold text-amber-900 leading-tight">Cartridge Refill</p>
+                    <p class="text-[9px] text-slate-500 mt-0.5">Starts @ ₹250 Only</p>
+                </div>
+                <div class="bg-white border border-indigo-200 rounded-xl p-2 text-center shadow-sm">
+                    <i class="fa-solid fa-video text-indigo-600 text-sm mb-1"></i>
+                    <p class="text-[10px] font-extrabold text-indigo-900 leading-tight">CCTV Setup</p>
+                    <p class="text-[9px] text-slate-500 mt-0.5">HD & IP Camera Fitting</p>
+                </div>
+                <div class="bg-white border border-emerald-200 rounded-xl p-2 text-center shadow-sm">
+                    <i class="fa-solid fa-laptop text-sky-600 text-sm mb-1"></i>
+                    <p class="text-[10px] font-extrabold text-sky-950 leading-tight">Laptop Repair</p>
+                    <p class="text-[9px] text-slate-500 mt-0.5">Chip Level & Screen</p>
+                </div>
+                <!-- Ad Items Set 2 (Duplicate for seamless infinite loop) -->
+                <div class="bg-white border border-sky-200 rounded-xl p-2 text-center shadow-sm">
+                    <i class="fa-solid fa-hard-drive text-emerald-600 text-sm mb-1"></i>
+                    <p class="text-[10px] font-extrabold text-sky-950 leading-tight">SSD Upgrade</p>
+                    <p class="text-[9px] text-slate-500 mt-0.5">256GB / 512GB Fast Speed!</p>
+                </div>
+                <div class="bg-white border border-amber-200 rounded-xl p-2 text-center shadow-sm">
+                    <i class="fa-solid fa-fill-drip text-amber-600 text-sm mb-1"></i>
+                    <p class="text-[10px] font-extrabold text-amber-900 leading-tight">Cartridge Refill</p>
+                    <p class="text-[9px] text-slate-500 mt-0.5">Starts @ ₹250 Only</p>
+                </div>
+                <div class="bg-white border border-indigo-200 rounded-xl p-2 text-center shadow-sm">
+                    <i class="fa-solid fa-video text-indigo-600 text-sm mb-1"></i>
+                    <p class="text-[10px] font-extrabold text-indigo-900 leading-tight">CCTV Setup</p>
+                    <p class="text-[9px] text-slate-500 mt-0.5">HD & IP Camera Fitting</p>
+                </div>
+                <div class="bg-white border border-emerald-200 rounded-xl p-2 text-center shadow-sm">
+                    <i class="fa-solid fa-laptop text-sky-600 text-sm mb-1"></i>
+                    <p class="text-[10px] font-extrabold text-sky-950 leading-tight">Laptop Repair</p>
+                    <p class="text-[9px] text-slate-500 mt-0.5">Chip Level & Screen</p>
+                </div>
+            </div>
+        </div>
+        <div class="bg-sky-100/80 text-center py-1 px-2 border-t border-sky-200">
+            <span class="text-[9px] font-bold text-sky-900">📞 9572885553</span>
+        </div>
+    </aside>
+
+    <!-- Navigation Header (Sky Blue Gradient Theme) -->
+    <header class="bg-gradient-to-r from-[#0369a1] via-[#0284c7] to-[#0ea5e9] text-white shadow-lg sticky top-0 z-30 no-print border-b border-sky-300/40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-white rounded-xl p-1.5 shadow-md flex items-center justify-center">
+                    <svg class="w-9 h-9" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="InstaInfo Services Logo">
+                        <!-- Network Lines -->
+                        <path d="M50 32V14M50 68V86M32 50H14M68 50H86" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/>
+                        <path d="M36 36L22 22M64 36L78 22M36 64L22 78" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/>
+                        <path d="M64 64L78 78M68 42L84 32M68 58L84 68" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+                        <!-- Nodes -->
+                        <circle cx="50" cy="12" r="5" fill="#ffffff" stroke="#0284c7" stroke-width="3.5"/>
+                        <circle cx="50" cy="88" r="5" fill="#ffffff" stroke="#0284c7" stroke-width="3.5"/>
+                        <circle cx="12" cy="50" r="5" fill="#ffffff" stroke="#0284c7" stroke-width="3.5"/>
+                        <circle cx="20" cy="20" r="5" fill="#ffffff" stroke="#0284c7" stroke-width="3.5"/>
+                        <circle cx="20" cy="80" r="5" fill="#ffffff" stroke="#0284c7" stroke-width="3.5"/>
+                        <circle cx="80" cy="20" r="5" fill="#ffffff" stroke="#0284c7" stroke-width="3.5"/>
+                        <circle cx="88" cy="50" r="5" fill="#ffffff" stroke="#f59e0b" stroke-width="3.5"/>
+                        <circle cx="80" cy="80" r="5" fill="#ffffff" stroke="#f59e0b" stroke-width="3.5"/>
+                        <!-- Central Microchip -->
+                        <rect x="33" y="33" width="34" height="34" rx="7" fill="#ffffff" stroke="#0284c7" stroke-width="4"/>
+                        <rect x="40" y="40" width="20" height="20" rx="3" fill="#0284c7"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold tracking-tight leading-none">
+                        INSTA INFO <span class="text-sky-100">SERVICES</span>
+                    </h1>
+                    <p class="text-[11px] text-sky-100 mt-0.5 font-medium">
+                        IT Solutions & Security | Piska Nagri, Ranchi
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3 text-xs sm:text-sm">
+                <div id="cloud-sync-badge" class="hidden sm:flex items-center gap-1.5 bg-white/15 backdrop-blur-sm px-3 py-1.5 rounded-lg border border-white/25 font-semibold" title="Automatic Live Cloud Sync">
+                    <span id="cloud-sync-dot" class="w-2 h-2 rounded-full bg-amber-300"></span>
+                    <span id="cloud-sync-label">Syncing...</span>
+                </div>
+                <button type="button" onclick="openWaApiModal()" id="wa-header-btn" class="flex items-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-sm px-3 py-1.5 rounded-lg border border-white/25 transition font-semibold">
+                    <span id="wa-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-300"></span>
+                    <i class="fa-brands fa-whatsapp text-sm text-emerald-200"></i>
+                    <span id="wa-header-label">WA API: Off (wa.me)</span>
+                </button>
+                <div class="hidden md:flex items-center gap-2 bg-white/15 backdrop-blur-sm px-3 py-1.5 rounded-lg border border-white/25">
+                    <i class="fa-solid fa-phone text-sky-100"></i>
+                    <span class="font-semibold">9572885553 / 6207316810</span>
+                </div>
+                <button onclick="openNewJobForm()" class="bg-white text-skybrand-700 hover:bg-sky-50 font-bold px-4 py-2 rounded-lg shadow-md transition flex items-center gap-2">
+                    <i class="fa-solid fa-plus"></i> New Job Card
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow w-full no-print">
+
+        <!-- Quick Actions Bar -->
+        <section class="bg-white/90 backdrop-blur-sm rounded-2xl p-3.5 mb-6 shadow-sm border border-sky-200/80 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2 pl-1">
+                <span class="w-2.5 h-2.5 rounded-full bg-sky-500 animate-pulse"></span>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900">Quick Actions</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="openNewJobForm()" class="bg-gradient-to-r from-[#0284c7] to-[#0ea5e9] hover:from-[#0369a1] hover:to-[#0284c7] text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-circle-plus"></i> New Job Card
+                </button>
+                <button type="button" onclick="printLastBill()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-print"></i> Print Last Bill
+                </button>
+                <button type="button" onclick="filterPendingReport()" class="bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-clock"></i> Pending Report
+                </button>
+                <button type="button" onclick="filterByStatus('All')" class="bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-rotate"></i> Show All
+                </button>
+            </div>
+        </section>
+
+        <!-- Multi-Color Gradient Dashboard Overview Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+            <!-- Total Jobs Card (Deep Sky Blue Gradient) -->
+            <div onclick="filterByStatus('All')" class="stat-card cursor-pointer rounded-2xl p-5 text-white shadow-md bg-gradient-to-br from-[#0284c7] to-[#0ea5e9] flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] font-bold text-sky-100 uppercase tracking-wider">Total Jobs</p>
+                    <h3 id="stat-total-jobs" class="text-3xl font-extrabold mt-1">0</h3>
+                    <p class="text-[10px] text-sky-100/90 mt-1 font-medium">All service records</p>
+                </div>
+                <div class="w-12 h-12 rounded-full bg-white/20 backdrop-blur-sm border border-white/25 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+            </div>
+
+            <!-- Pending Repairs Card (Warm Amber / Orange Gradient) -->
+            <div onclick="filterByStatus('Pending')" class="stat-card cursor-pointer rounded-2xl p-5 text-white shadow-md bg-gradient-to-br from-[#f59e0b] to-[#ea580c] flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] font-bold text-amber-100 uppercase tracking-wider">Pending Repairs</p>
+                    <h3 id="stat-pending-jobs" class="text-3xl font-extrabold mt-1">0</h3>
+                    <p class="text-[10px] text-amber-100/90 mt-1 font-medium">Awaiting repair</p>
+                </div>
+                <div class="w-12 h-12 rounded-full bg-white/20 backdrop-blur-sm border border-white/25 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-clock"></i>
+                </div>
+            </div>
+
+            <!-- In Progress Card (Vibrant Purple / Indigo Gradient) -->
+            <div onclick="filterByStatus('In Progress')" class="stat-card cursor-pointer rounded-2xl p-5 text-white shadow-md bg-gradient-to-br from-[#6366f1] to-[#8b5cf6] flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] font-bold text-indigo-100 uppercase tracking-wider">In Progress</p>
+                    <h3 id="stat-progress-jobs" class="text-3xl font-extrabold mt-1">0</h3>
+                    <p class="text-[10px] text-indigo-100/90 mt-1 font-medium">Under diagnosis</p>
+                </div>
+                <div class="w-12 h-12 rounded-full bg-white/20 backdrop-blur-sm border border-white/25 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-gear fa-spin"></i>
+                </div>
+            </div>
+
+            <!-- Ready for Delivery Card (Fresh Emerald / Green Gradient) -->
+            <div onclick="filterByStatus('Ready')" class="stat-card cursor-pointer rounded-2xl p-5 text-white shadow-md bg-gradient-to-br from-[#10b981] to-[#059669] flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] font-bold text-emerald-100 uppercase tracking-wider">Ready Delivery</p>
+                    <h3 id="stat-ready-jobs" class="text-3xl font-extrabold mt-1">0</h3>
+                    <p class="text-[10px] text-emerald-100/90 mt-1 font-medium">Completed & ready</p>
+                </div>
+                <div class="w-12 h-12 rounded-full bg-white/20 backdrop-blur-sm border border-white/25 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+            </div>
+
+            <!-- Total Revenue Card (Rich Teal / Cyan-Blue Gradient) -->
+            <div class="stat-card rounded-2xl p-5 text-white shadow-md bg-gradient-to-br from-[#0891b2] to-[#0284c7] flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] font-bold text-cyan-100 uppercase tracking-wider">Total Revenue</p>
+                    <h3 id="stat-revenue" class="text-2xl font-extrabold mt-1">₹0</h3>
+                    <p class="text-[10px] text-cyan-100/90 mt-1 font-medium">Gross billed value</p>
+                </div>
+                <div class="w-12 h-12 rounded-full bg-white/20 backdrop-blur-sm border border-white/25 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-wallet"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- Visual Status Progress Bar / Mini Analytics Strip -->
+        <section class="bg-white rounded-2xl p-5 mb-6 shadow-sm border border-sky-200/80">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-chart-simple text-sky-600"></i>
+                    <h3 class="text-sm font-extrabold text-slate-800">Service Status Breakdown</h3>
+                </div>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold">
+                    <span class="flex items-center gap-1.5 text-amber-700">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                        Pending: <span id="pct-pending">0%</span>
+                    </span>
+                    <span class="flex items-center gap-1.5 text-indigo-700">
+                        <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+                        In Progress: <span id="pct-progress">0%</span>
+                    </span>
+                    <span class="flex items-center gap-1.5 text-emerald-700">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                        Ready: <span id="pct-ready">0%</span>
+                    </span>
+                    <span class="flex items-center gap-1.5 text-sky-700">
+                        <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+                        Delivered: <span id="pct-delivered">0%</span>
+                    </span>
+                </div>
+            </div>
+            <!-- Multi-color stacked progress track -->
+            <div class="w-full h-3.5 bg-sky-100 rounded-full overflow-hidden flex shadow-inner">
+                <div id="bar-pending" style="width: 0%" class="bg-gradient-to-r from-amber-400 to-orange-500 h-full transition-all duration-500"></div>
+                <div id="bar-progress" style="width: 0%" class="bg-gradient-to-r from-indigo-500 to-purple-500 h-full transition-all duration-500"></div>
+                <div id="bar-ready" style="width: 0%" class="bg-gradient-to-r from-emerald-400 to-emerald-600 h-full transition-all duration-500"></div>
+                <div id="bar-delivered" style="width: 0%" class="bg-gradient-to-r from-sky-400 to-sky-600 h-full transition-all duration-500"></div>
+            </div>
+        </section>
+
+        <!-- Dynamic Job Card & Billing Form Section -->
+        <section id="job-form-section" class="bg-white rounded-2xl shadow-sm border border-sky-200/80 overflow-hidden mb-8">
+            <div class="bg-gradient-to-r from-[#0284c7] to-[#0ea5e9] text-white px-6 py-4 flex flex-wrap justify-between items-center gap-3">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-file-circle-plus text-sky-100"></i>
+                    <h2 id="form-title" class="font-bold text-lg">Create New Service Job Card & Invoice</h2>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="voice-lang" class="text-xs font-bold bg-white/20 text-white border border-white/30 rounded-lg px-2 py-1.5 outline-none cursor-pointer">
+                        <option value="en-IN" class="text-slate-900">Hinglish / English (IN)</option>
+                        <option value="hi-IN" class="text-slate-900">हिन्दी (Hindi)</option>
+                    </select>
+                    <button type="button" id="voice-entry-btn" onclick="toggleVoiceEntry()" class="text-xs bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold px-3 py-1.5 rounded-lg shadow-sm transition flex items-center gap-1.5">
+                        <i id="voice-entry-icon" class="fa-solid fa-microphone"></i>
+                        <span id="voice-entry-label">Voice Entry (बोलकर भरें)</span>
+                    </button>
+                    <button type="button" onclick="resetForm()" class="text-xs bg-white/20 hover:bg-white/30 text-white font-semibold px-3 py-1.5 rounded-lg border border-white/25 transition">
+                        <i class="fa-solid fa-rotate-left mr-1"></i> Reset Form
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live Voice Transcript Feedback Bar -->
+            <div id="voice-status-bar" class="hidden bg-amber-50 border-b border-amber-200 px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span>
+                    <span id="voice-status-text" class="font-bold text-amber-900">Listening... Speak Customer Name, 10-digit Mobile, Device & Problem.</span>
+                </div>
+                <span class="text-[11px] text-amber-800 italic">Example: "Rajesh Kumar mobile 9876543210 laptop HP Pavilion no display 8GB RAM 256GB SSD"</span>
+            </div>
+
+            <form id="service-form" onsubmit="saveJob(event)" class="p-6">
+                <input type="hidden" id="edit-job-id" value="">
+
+                <!-- Row 1: Job ID, Date, Status, Branch & Device Type -->
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Job ID (Auto)</label>
+                        <input type="text" id="job-id" readonly class="w-full bg-slate-100 border border-slate-300 text-navy-900 font-bold rounded-lg px-3 py-2 text-sm focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Date</label>
+                        <input type="date" id="job-date" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-brand-orange focus:border-brand-orange outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Service Status</label>
+                        <select id="job-status" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-brand-orange focus:border-brand-orange outline-none">
+                            <option value="Pending">Pending</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Ready">Ready</option>
+                            <option value="Delivered">Delivered</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Branch / Location *</label>
+                        <select id="job-branch" required class="w-full border border-sky-300 bg-sky-50/40 rounded-lg px-3 py-2 text-sm font-bold text-sky-950 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+                            <option value="Main Office">Branch 1: Main Office (Devi Mandap Rd)</option>
+                            <option value="Lodhma Road">Branch 2: Lodhma Road (Near LPS School)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Device Type *</label>
+                        <select id="device-type" required onchange="onDeviceTypeChange()" class="w-full border border-sky-300 bg-sky-50/40 rounded-lg px-3 py-2 text-sm font-bold text-sky-950 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+                            <option value="Laptop">Laptop</option>
+                            <option value="Desktop Computer">Desktop Computer</option>
+                            <option value="Printer">Printer</option>
+                            <option value="Cartridge Refill">Cartridge Refill</option>
+                            <option value="Monitor">Monitor</option>
+                            <option value="Plotter">Plotter</option>
+                            <option value="CCTV / DVR / NVR">CCTV / DVR / NVR</option>
+                            <option value="Speaker / Gaming Machine">Speaker / Gaming Machine</option>
+                            <option value="Computer Accessories">Computer Accessories</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Row 2: Customer Details -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Customer Name *</label>
+                        <input type="text" id="cust-name" required placeholder="e.g. Rajesh Kumar" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Mobile Number *</label>
+                        <input type="tel" id="cust-mobile" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Customer Address</label>
+                        <input type="text" id="cust-address" placeholder="e.g. Piska Nagri, Ranchi" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+                    </div>
+                </div>
+
+                <!-- Row 3: Smart Brand/Model Suggestions & Problem -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-3">
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-xs font-bold text-slate-600 uppercase">Brand & Model Name *</label>
+                            <span id="brand-hint-tag" class="text-[10px] font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded-full">Auto-Suggest Active</span>
+                        </div>
+                        <input type="text" id="device-model" list="brand-model-list" required oninput="updateSpecPreview()" placeholder="Select or type Brand & Model..." class="w-full border border-sky-300 rounded-lg px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+                        <datalist id="brand-model-list"></datalist>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Serial Number (S/N)</label>
+                        <input type="text" id="device-serial" placeholder="Optional serial number" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Reported Problem / Service *</label>
+                        <input type="text" id="problem-desc" required placeholder="e.g. No display, SSD upgrade, OS install" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+                    </div>
+                </div>
+
+                <!-- Row 3A: Service Engineer Name -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">
+                            <i class="fa-solid fa-user-gear text-sky-600 mr-1"></i>Service Engineer Name
+                        </label>
+                        <input type="text" id="service-engineer" list="engineer-list" placeholder="e.g. Pravesh Kumar / Technician Name" class="w-full border border-sky-300 bg-sky-50/30 rounded-lg px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+                        <datalist id="engineer-list">
+                            <option value="Pravesh Kumar">
+                            <option value="Rohan Verma">
+                            <option value="Amit Sharma">
+                            <option value="Deepak Oraon">
+                        </datalist>
+                    </div>
+                </div>
+
+                <!-- Quick-Click Popular Brand & Model Chips -->
+                <div class="mb-5 bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
+                    <div class="flex items-center gap-1.5 mb-1.5">
+                        <i class="fa-solid fa-wand-magic-sparkles text-sky-600 text-xs"></i>
+                        <span class="text-[11px] font-bold text-slate-600 uppercase tracking-wide">Quick Auto-Fill Models (<span id="quick-device-label" class="text-sky-700">Laptop</span>):</span>
+                    </div>
+                    <div id="brand-quick-chips" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <!-- Row 3B: Hardware Specifications Selector (RAM, SSD, HDD, Processor/Spec) -->
+                <div class="bg-gradient-to-br from-sky-50 via-indigo-50/40 to-emerald-50/30 border border-sky-200 rounded-xl p-4 mb-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 pb-2 border-b border-sky-200/70">
+                        <div class="flex items-center gap-2">
+                            <div class="w-7 h-7 rounded-lg bg-sky-600 text-white flex items-center justify-center text-xs shadow-sm">
+                                <i class="fa-solid fa-microchip"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xs font-extrabold uppercase tracking-wider text-sky-950">Hardware Specifications (RAM, SSD, Processor & Details)</h3>
+                                <p class="text-[11px] text-slate-500">System के अंदर लगे RAM, SSD, HDD और Processor की जानकारी दर्ज करें</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="clearSpecs()" class="text-[11px] font-bold text-slate-500 hover:text-sky-700 self-start sm:self-auto">
+                            <i class="fa-solid fa-eraser mr-1"></i>Clear Specs
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
+                        <!-- RAM Size -->
+                        <div id="spec-ram-wrap">
+                            <label id="spec-ram-label" class="block text-[11px] font-bold text-sky-900 uppercase mb-1">
+                                <i class="fa-solid fa-memory text-sky-600 mr-1"></i>RAM Size
+                            </label>
+                            <select id="spec-ram" onchange="updateSpecPreview()" class="w-full border border-sky-200 rounded-lg px-2.5 py-2 text-xs font-bold text-slate-800 bg-white focus:ring-2 focus:ring-sky-500 outline-none">
+                                <option value="">None / N/A</option>
+                                <option value="2 GB DDR3">2 GB DDR3</option>
+                                <option value="4 GB DDR3">4 GB DDR3</option>
+                                <option value="4 GB DDR4">4 GB DDR4</option>
+                                <option value="8 GB DDR4">8 GB DDR4</option>
+                                <option value="8 GB DDR5">8 GB DDR5</option>
+                                <option value="16 GB DDR4">16 GB DDR4</option>
+                                <option value="16 GB DDR5">16 GB DDR5</option>
+                                <option value="32 GB">32 GB</option>
+                                <option value="64 GB">64 GB</option>
+                            </select>
+                            <div id="ram-quick-chips" class="flex flex-wrap gap-1 mt-1.5">
+                                <button type="button" onclick="quickSetSpec('spec-ram', '4 GB DDR4')" class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-100 hover:bg-sky-200 text-sky-800 transition">4GB</button>
+                                <button type="button" onclick="quickSetSpec('spec-ram', '8 GB DDR4')" class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-100 hover:bg-sky-200 text-sky-800 transition">8GB</button>
+                                <button type="button" onclick="quickSetSpec('spec-ram', '16 GB DDR4')" class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-100 hover:bg-sky-200 text-sky-800 transition">16GB</button>
+                            </div>
+                        </div>
+
+                        <!-- SSD Capacity -->
+                        <div id="spec-ssd-wrap">
+                            <label id="spec-ssd-label" class="block text-[11px] font-bold text-emerald-900 uppercase mb-1">
+                                <i class="fa-solid fa-hard-drive text-emerald-600 mr-1"></i>SSD Capacity
+                            </label>
+                            <select id="spec-ssd" onchange="updateSpecPreview()" class="w-full border border-emerald-200 rounded-lg px-2.5 py-2 text-xs font-bold text-slate-800 bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                                <option value="">No SSD</option>
+                                <option value="120 GB SSD">120 GB SSD</option>
+                                <option value="128 GB NVMe">128 GB NVMe</option>
+                                <option value="240 GB SSD">240 GB SSD</option>
+                                <option value="256 GB NVMe">256 GB NVMe</option>
+                                <option value="480 GB SSD">480 GB SSD</option>
+                                <option value="512 GB NVMe">512 GB NVMe</option>
+                                <option value="1 TB NVMe">1 TB NVMe</option>
+                                <option value="2 TB NVMe">2 TB NVMe</option>
+                            </select>
+                            <div id="ssd-quick-chips" class="flex flex-wrap gap-1 mt-1.5">
+                                <button type="button" onclick="quickSetSpec('spec-ssd', '256 GB NVMe')" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-800 transition">256GB</button>
+                                <button type="button" onclick="quickSetSpec('spec-ssd', '512 GB NVMe')" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-800 transition">512GB</button>
+                                <button type="button" onclick="quickSetSpec('spec-ssd', '1 TB NVMe')" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-800 transition">1TB</button>
+                            </div>
+                        </div>
+
+                        <!-- Secondary HDD / Storage -->
+                        <div id="spec-hdd-wrap">
+                            <label id="spec-hdd-label" class="block text-[11px] font-bold text-amber-900 uppercase mb-1">
+                                <i class="fa-solid fa-database text-amber-600 mr-1"></i>Secondary HDD / Storage
+                            </label>
+                            <select id="spec-hdd" onchange="updateSpecPreview()" class="w-full border border-amber-200 rounded-lg px-2.5 py-2 text-xs font-bold text-slate-800 bg-white focus:ring-2 focus:ring-amber-500 outline-none">
+                                <option value="">None</option>
+                                <option value="500 GB HDD">500 GB HDD</option>
+                                <option value="1 TB HDD">1 TB HDD</option>
+                                <option value="2 TB HDD">2 TB HDD</option>
+                                <option value="4 TB Surveillance HDD">4 TB Surveillance HDD</option>
+                            </select>
+                            <div id="hdd-quick-chips" class="flex flex-wrap gap-1 mt-1.5">
+                                <button type="button" onclick="quickSetSpec('spec-hdd', '500 GB HDD')" class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 hover:bg-amber-200 text-amber-800 transition">500GB</button>
+                                <button type="button" onclick="quickSetSpec('spec-hdd', '1 TB HDD')" class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 hover:bg-amber-200 text-amber-800 transition">1TB HDD</button>
+                                <button type="button" onclick="quickSetSpec('spec-hdd', '4 TB Surveillance HDD')" class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 hover:bg-amber-200 text-amber-800 transition">4TB CCTV</button>
+                            </div>
+                        </div>
+
+                        <!-- Processor / Additional Spec -->
+                        <div>
+                            <label id="spec-cpu-label" class="block text-[11px] font-bold text-indigo-900 uppercase mb-1">
+                                <i class="fa-solid fa-gauge-high text-indigo-600 mr-1"></i>Processor / Extra Spec
+                            </label>
+                            <input type="text" id="spec-cpu" list="cpu-spec-list" oninput="updateSpecPreview()" placeholder="e.g. Intel Core i5 / Laser Mono" class="w-full border border-indigo-200 rounded-lg px-2.5 py-2 text-xs font-bold text-slate-800 bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                            <datalist id="cpu-spec-list">
+                                <option value="Intel Core i3">
+                                <option value="Intel Core i5">
+                                <option value="Intel Core i7">
+                                <option value="Intel Core i9">
+                                <option value="AMD Ryzen 3">
+                                <option value="AMD Ryzen 5">
+                                <option value="AMD Ryzen 7">
+                                <option value="Intel Dual Core / Pentium">
+                                <option value="Apple M1 / M2">
+                                <option value="Laser Mono">
+                                <option value="Color InkTank">
+                                <option value="4CH 1080p HD">
+                                <option value="8CH IP / NVR">
+                            </datalist>
+                            <div id="cpu-quick-chips" class="flex flex-wrap gap-1 mt-1.5">
+                                <button type="button" onclick="quickSetSpec('spec-cpu', 'Intel Core i3')" class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 hover:bg-indigo-200 text-indigo-800 transition">i3</button>
+                                <button type="button" onclick="quickSetSpec('spec-cpu', 'Intel Core i5')" class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 hover:bg-indigo-200 text-indigo-800 transition">i5</button>
+                                <button type="button" onclick="quickSetSpec('spec-cpu', 'Ryzen 5')" class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 hover:bg-indigo-200 text-indigo-800 transition">Ryzen 5</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Monitor Dedicated Spec Selectors -->
+                    <div id="monitor-specs-row" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3 pt-2 border-t border-sky-200/60">
+                        <div>
+                            <label class="block text-[11px] font-bold text-cyan-900 uppercase mb-1">
+                                <i class="fa-solid fa-display text-cyan-600 mr-1"></i>Screen Size
+                            </label>
+                            <select id="spec-mon-size" onchange="updateSpecPreview()" class="w-full border border-cyan-200 rounded-lg px-2.5 py-2 text-xs font-bold text-slate-800 bg-white focus:ring-2 focus:ring-cyan-500 outline-none">
+                                <option value="">Select Size</option>
+                                <option value='18.5"'>18.5"</option>
+                                <option value='19"'>19"</option>
+                                <option value='21.5"'>21.5"</option>
+                                <option value='22"'>22"</option>
+                                <option value='24"'>24"</option>
+                                <option value='27"'>27"</option>
+                                <option value='32"'>32"</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-sky-900 uppercase mb-1">
+                                <i class="fa-solid fa-layer-group text-sky-600 mr-1"></i>Panel / Type
+                            </label>
+                            <select id="spec-mon-panel" onchange="updateSpecPreview()" class="w-full border border-sky-200 rounded-lg px-2.5 py-2 text-xs font-bold text-slate-800 bg-white focus:ring-2 focus:ring-sky-500 outline-none">
+                                <option value="">Select Panel</option>
+                                <option value="LED">LED</option>
+                                <option value="IPS">IPS</option>
+                                <option value="VA">VA</option>
+                                <option value="Curved">Curved</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-indigo-900 uppercase mb-1">
+                                <i class="fa-solid fa-gauge text-indigo-600 mr-1"></i>Resolution / Refresh Rate
+                            </label>
+                            <select id="spec-mon-res" onchange="updateSpecPreview()" class="w-full border border-indigo-200 rounded-lg px-2.5 py-2 text-xs font-bold text-slate-800 bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                                <option value="">Select Resolution</option>
+                                <option value="HD">HD</option>
+                                <option value="FHD 60Hz">FHD 60Hz</option>
+                                <option value="FHD 75Hz">FHD 75Hz</option>
+                                <option value="FHD 144Hz">FHD 144Hz</option>
+                                <option value="2K/4K">2K/4K</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Computer Accessories Dedicated Spec Fields -->
+                    <div id="accessories-specs-row" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3 pt-2 border-t border-sky-200/60">
+                        <div>
+                            <label class="block text-[11px] font-bold text-violet-900 uppercase mb-1">
+                                <i class="fa-solid fa-keyboard text-violet-600 mr-1"></i>Accessory Type
+                            </label>
+                            <input type="text" id="spec-acc-type" list="acc-type-list" oninput="updateSpecPreview()" placeholder="e.g. Wireless Mouse / UPS 600VA" class="w-full border border-violet-200 rounded-lg px-2.5 py-2 text-xs font-bold text-slate-800 bg-white focus:ring-2 focus:ring-violet-500 outline-none">
+                            <datalist id="acc-type-list">
+                                <option value="Keyboard">
+                                <option value="Wireless Mouse">
+                                <option value="UPS (600VA)">
+                                <option value="UPS (1kVA)">
+                                <option value="Wi-Fi Router">
+                                <option value="Toner/Cartridge">
+                                <option value="HDMI/VGA Cable">
+                                <option value="External HDD/SSD">
+                                <option value="Webcam">
+                                <option value="Headset">
+                                <option value="Cooling Pad">
+                                <option value="SMPS/Adapter">
+                            </datalist>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-emerald-900 uppercase mb-1">
+                                <i class="fa-solid fa-bolt text-emerald-600 mr-1"></i>Capacity / Variant
+                            </label>
+                            <input type="text" id="spec-acc-capacity" oninput="updateSpecPreview()" placeholder="e.g. 600VA, 1TB, 3m Cable, 65W" class="w-full border border-emerald-200 rounded-lg px-2.5 py-2 text-xs font-bold text-slate-800 bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-amber-900 uppercase mb-1">
+                                <i class="fa-solid fa-shield text-amber-600 mr-1"></i>Warranty Note
+                            </label>
+                            <input type="text" id="spec-acc-warranty" oninput="updateSpecPreview()" placeholder="e.g. 1 Year Brand Warranty / No Warranty" class="w-full border border-amber-200 rounded-lg px-2.5 py-2 text-xs font-bold text-slate-800 bg-white focus:ring-2 focus:ring-amber-500 outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Auto-Combined Specification Summary Preview -->
+                    <div class="bg-white/90 border border-sky-200 rounded-lg px-3 py-2 flex flex-wrap items-center gap-2">
+                        <span class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wide flex items-center gap-1">
+                            <i class="fa-solid fa-tags text-sky-600"></i> Live Hardware Profile:
+                        </span>
+                        <div id="live-spec-badges" class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-xs text-slate-400 italic">Select Brand/Model, RAM, SSD, or Processor above...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 3C: New / Replaced Parts Added (नए / बदले गए पार्ट्स का विवरण) -->
+                <div class="bg-gradient-to-br from-emerald-50/70 via-sky-50/40 to-white border border-emerald-200 rounded-xl p-4 mb-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 pb-2 border-b border-emerald-200/70">
+                        <div class="flex items-center gap-2">
+                            <div class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs shadow-sm">
+                                <i class="fa-solid fa-screwdriver-wrench"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-950">New / Replaced Parts Added (नए / बदले गए पार्ट्स का विवरण)</h3>
+                                <p class="text-[11px] text-slate-500">अगर खराब सिस्टम में कोई नया पार्ट लगाया गया है तो उसका नाम, सीरियल नंबर, वारंटी और कीमत दर्ज करें</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 self-start sm:self-auto">
+                            <span class="text-xs font-extrabold text-emerald-900 bg-emerald-100 border border-emerald-300 px-3 py-1 rounded-full">
+                                Total Parts Cost: <span id="parts-total-display">₹0</span>
+                            </span>
+                            <button type="button" onclick="addPartRow()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-plus"></i> Add New Part
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Quick-Pick Common IT Repair Parts Chips -->
+                    <div class="mb-3 bg-white/80 border border-emerald-100 rounded-lg p-2">
+                        <div class="flex items-center gap-1.5 mb-1.5">
+                            <i class="fa-solid fa-bolt text-emerald-600 text-[10px]"></i>
+                            <span class="text-[10px] font-bold text-slate-600 uppercase tracking-wide">Quick-Add Common Repair Parts:</span>
+                        </div>
+                        <div id="quick-parts-chips" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+
+                    <!-- Datalist for Part Name Suggestions -->
+                    <datalist id="part-name-list">
+                        <option value="Cartridge Refill (Black)">
+                        <option value="Cartridge Refill (Color)">
+                        <option value="256GB NVMe SSD">
+                        <option value="512GB NVMe SSD">
+                        <option value="1TB NVMe SSD">
+                        <option value="8GB DDR4 RAM">
+                        <option value="16GB DDR4 RAM">
+                        <option value="Laptop Battery">
+                        <option value="65W Adapter">
+                        <option value="Laptop Keyboard">
+                        <option value="15.6&quot; LED Screen">
+                        <option value="HP 12A Toner">
+                        <option value="Power Cable">
+                        <option value="Thermal Paste">
+                        <option value="SMPS 450W">
+                        <option value="CMOS Battery">
+                    </datalist>
+
+                    <!-- Dynamic Multi-Row Parts Table -->
+                    <div class="overflow-x-auto bg-white rounded-xl border border-emerald-200/80">
+                        <table class="w-full text-left border-collapse min-w-[680px]">
+                            <thead>
+                                <tr class="bg-emerald-100/70 text-emerald-950 text-[10px] uppercase tracking-wider border-b border-emerald-200">
+                                    <th class="px-2.5 py-2 font-bold w-48">Part Name / Model *</th>
+                                    <th class="px-2.5 py-2 font-bold w-36">Serial No. (Opt)</th>
+                                    <th class="px-2.5 py-2 font-bold w-32">Warranty</th>
+                                    <th class="px-2.5 py-2 font-bold w-16 text-center">Qty</th>
+                                    <th class="px-2.5 py-2 font-bold w-24 text-right">Unit Price ₹</th>
+                                    <th class="px-2.5 py-2 font-bold w-24 text-right">Line Total ₹</th>
+                                    <th class="px-2.5 py-2 font-bold w-12 text-center">Del</th>
+                                </tr>
+                            </thead>
+                            <tbody id="parts-rows-body" class="divide-y divide-slate-100 text-xs">
+                                <!-- Dynamic part rows inserted here -->
+                            </tbody>
+                        </table>
+                        <div id="parts-empty-hint" class="py-4 text-center text-[11px] text-slate-400">
+                            No parts added yet. Click a quick-add chip above or press <strong>+ Add New Part</strong>.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 4: Billing & Live Calculations -->
+                <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-4 mb-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+                        <div>
+                            <label class="block text-xs font-bold text-sky-900 uppercase mb-1">Parts / Repair Cost (₹)</label>
+                            <input type="number" id="repair-cost" min="0" step="1" value="0" oninput="calculateBilling()" class="w-full border border-sky-200 rounded-lg px-3 py-2 text-sm font-bold focus:ring-2 focus:ring-sky-500 outline-none bg-white">
+                        </div>
+
+                        <div class="flex items-center h-[38px]">
+                            <label class="inline-flex items-center cursor-pointer select-none">
+                                <input type="checkbox" id="gst-toggle" onchange="calculateBilling()" class="w-5 h-5 accent-sky-600 rounded border-sky-300 focus:ring-sky-500">
+                                <span class="ml-2 text-sm font-bold text-sky-950">Apply 18% GST</span>
+                            </label>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-sky-900 uppercase mb-1">Advance Paid (₹)</label>
+                            <input type="number" id="advance-paid" min="0" step="1" value="0" oninput="calculateBilling()" class="w-full border border-sky-200 rounded-lg px-3 py-2 text-sm font-bold text-emerald-700 focus:ring-2 focus:ring-sky-500 outline-none bg-white">
+                        </div>
+
+                        <div class="bg-white border border-sky-200 rounded-lg px-3 py-1.5">
+                            <span class="block text-[10px] font-bold text-sky-600 uppercase">Total (incl. GST)</span>
+                            <span id="calc-total" class="text-lg font-extrabold text-sky-950">₹0</span>
+                            <span id="calc-gst-note" class="text-[10px] text-slate-400 ml-1">(GST: ₹0)</span>
+                        </div>
+
+                        <div class="bg-orange-50 border border-orange-200 rounded-lg px-3 py-1.5">
+                            <span class="block text-[10px] font-bold text-brand-orange uppercase">Balance Due</span>
+                            <span id="calc-balance" class="text-lg font-extrabold text-brand-orange">₹0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button & Auto-Notify Toggle -->
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl">
+                        <input type="checkbox" id="auto-wa-notify" class="w-4 h-4 accent-emerald-600 rounded">
+                        <span class="text-xs font-bold text-emerald-800">
+                            <i class="fa-brands fa-whatsapp text-emerald-600 mr-1"></i> Save karte hi WhatsApp update bhejein
+                        </span>
+                    </label>
+                    <div class="flex flex-wrap justify-end gap-2.5 w-full sm:w-auto">
+                        <button type="button" onclick="saveJob(event, true)" id="save-add-next-btn" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-4 py-2.5 rounded-xl shadow-md transition flex items-center gap-2 text-xs sm:text-sm">
+                            <i class="fa-solid fa-plus"></i> Save & Add Next Device
+                        </button>
+                        <button type="submit" id="save-btn" class="bg-gradient-to-r from-[#0284c7] to-[#0ea5e9] hover:from-[#0369a1] hover:to-[#0284c7] text-white font-bold px-6 py-2.5 rounded-xl shadow-md transition flex items-center gap-2">
+                            <i class="fa-solid fa-floppy-disk"></i> Save Job Card
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <!-- Job Management Table Section -->
+        <section id="jobs-table-section" class="bg-white rounded-2xl shadow-sm border border-sky-200/80 overflow-hidden">
+            <div class="p-5 border-b border-sky-100 flex flex-col md:flex-row justify-between items-stretch md:items-center gap-4 bg-gradient-to-r from-sky-50/80 to-white">
+                <h2 class="text-lg font-extrabold text-sky-950 flex items-center gap-2">
+                    <i class="fa-solid fa-table-list text-sky-600"></i> Service Job Records
+                </h2>
+
+                <!-- Search & Filter -->
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-sky-400 text-sm"></i>
+                        <input type="text" id="search-input" oninput="renderTable()" placeholder="Search Name, Mobile, Model, RAM, SSD, Branch..." class="w-full sm:w-72 pl-9 pr-3 py-2 border border-sky-200 rounded-lg text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none bg-white">
+                    </div>
+                    <select id="branch-filter" onchange="renderTable()" class="border border-sky-200 rounded-lg px-3 py-2 text-sm font-semibold text-sky-950 focus:ring-2 focus:ring-sky-500 outline-none bg-white">
+                        <option value="All">All Branches</option>
+                        <option value="Main Office">Branch 1: Main Office</option>
+                        <option value="Lodhma Road">Branch 2: Lodhma Road</option>
+                    </select>
+                    <select id="status-filter" onchange="renderTable()" class="border border-sky-200 rounded-lg px-3 py-2 text-sm font-semibold text-sky-950 focus:ring-2 focus:ring-sky-500 outline-none bg-white">
+                        <option value="All">All Statuses</option>
+                        <option value="Pending">Pending</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Ready">Ready</option>
+                        <option value="Delivered">Delivered</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Responsive Table Wrapper -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-sky-100/70 text-sky-900 text-xs uppercase tracking-wider border-b border-sky-200">
+                            <th class="px-4 py-3 font-bold">Job ID / Date</th>
+                            <th class="px-4 py-3 font-bold">Customer</th>
+                            <th class="px-4 py-3 font-bold">Device & Problem</th>
+                            <th class="px-4 py-3 font-bold text-right">Total / Due</th>
+                            <th class="px-4 py-3 font-bold text-center">Status</th>
+                            <th class="px-4 py-3 font-bold text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="jobs-table-body" class="divide-y divide-slate-200 text-sm">
+                        <!-- Dynamically Populated -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden py-12 text-center text-slate-400">
+                <i class="fa-solid fa-folder-open text-4xl mb-3 text-slate-300"></i>
+                <p class="font-semibold text-slate-600">No job cards found</p>
+                <p class="text-xs mt-1">Create a new job card above or adjust your search filter.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gradient-to-r from-[#0369a1] to-[#0284c7] text-sky-100 py-4 text-center text-xs no-print mt-8">
+        <p>© <span id="current-year"></span> <strong class="text-white">Insta Infoservices</strong> • Devi Mandap Road, near Naya Bazar & Lodhma Road, near LPS School, Piska Nagri, Ranchi-835303 • Data stored securely in browser localStorage.</p>
+    </footer>
+
+    <!-- Print-Ready Invoice / Job Slip Modal -->
+    <div id="print-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full overflow-hidden my-auto">
+            <!-- Modal Top Controls (Hidden on Print) -->
+            <div class="bg-navy-900 text-white px-5 py-3 flex justify-between items-center no-print">
+                <span class="font-bold text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-print text-brand-orange"></i> Invoice / Service Job Slip Preview
+                </span>
+                <div class="flex gap-2">
+                    <button onclick="window.print()" class="bg-brand-orange hover:bg-brand-orangeHover text-white text-xs font-bold px-4 py-1.5 rounded-lg transition">
+                        <i class="fa-solid fa-file-pdf mr-1"></i> Print / Save PDF
+                    </button>
+                    <button onclick="closePrintModal()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
+                        Close
+                    </button>
+                </div>
+            </div>
+
+            <!-- Printable Area -->
+            <div id="print-content" class="p-8 bg-white text-slate-900">
+                <!-- Invoice Header -->
+                <div class="flex flex-col sm:flex-row justify-between items-start border-b-2 border-navy-900 pb-4 mb-5 gap-3">
+                    <div class="flex items-start gap-3">
+                        <div class="shrink-0 border border-sky-200 bg-sky-50/40 rounded-xl p-1.5">
+                            <svg class="w-14 h-14" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="InstaInfo Services Logo">
+                                <path d="M50 32V14M50 68V86M32 50H14M68 50H86" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/>
+                                <path d="M36 36L22 22M64 36L78 22M36 64L22 78" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/>
+                                <path d="M64 64L78 78M68 42L84 32M68 58L84 68" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+                                <circle cx="50" cy="12" r="5" fill="#ffffff" stroke="#0284c7" stroke-width="3.5"/>
+                                <circle cx="50" cy="88" r="5" fill="#ffffff" stroke="#0284c7" stroke-width="3.5"/>
+                                <circle cx="12" cy="50" r="5" fill="#ffffff" stroke="#0284c7" stroke-width="3.5"/>
+                                <circle cx="20" cy="20" r="5" fill="#ffffff" stroke="#0284c7" stroke-width="3.5"/>
+                                <circle cx="20" cy="80" r="5" fill="#ffffff" stroke="#0284c7" stroke-width="3.5"/>
+                                <circle cx="80" cy="20" r="5" fill="#ffffff" stroke="#0284c7" stroke-width="3.5"/>
+                                <circle cx="88" cy="50" r="5" fill="#ffffff" stroke="#f59e0b" stroke-width="3.5"/>
+                                <circle cx="80" cy="80" r="5" fill="#ffffff" stroke="#f59e0b" stroke-width="3.5"/>
+                                <rect x="33" y="33" width="34" height="34" rx="7" fill="#ffffff" stroke="#0284c7" stroke-width="4"/>
+                                <rect x="40" y="40" width="20" height="20" rx="3" fill="#0284c7"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 class="text-2xl font-extrabold text-navy-900 tracking-tight leading-none">
+                                INSTA INFO <span class="text-sky-600">SERVICES</span>
+                            </h1>
+                            <p class="text-[11px] font-bold text-slate-600 uppercase tracking-wide mt-1">IT Solutions & Security</p>
+                            <p class="text-xs font-bold text-sky-800 mt-1" id="inv-branch-name">Branch 1: Main Office</p>
+                            <p class="text-xs text-slate-600 mt-0.5">
+                                <i class="fa-solid fa-location-dot text-sky-600 mr-1"></i> <span id="inv-branch-address">Devi Mandap Road, Near Naya Bazar, Piska Nagri, Naro, Ranchi-835303</span>
+                            </p>
+                            <p class="text-xs font-bold text-navy-900 mt-1">
+                                <i class="fa-solid fa-phone text-sky-600 mr-1"></i> 9572885553 / 6207316810
+                            </p>
+                        </div>
+                    </div>
+                    <div class="sm:text-right">
+                        <span class="inline-block bg-navy-900 text-white text-xs font-bold px-3 py-1 rounded uppercase tracking-wider mb-2">
+                            Service Job Slip / Invoice
+                        </span>
+                        <p class="text-sm font-bold">Job ID: <span id="inv-job-id" class="text-brand-orange"></span></p>
+                        <p class="text-xs text-slate-600">Date: <span id="inv-date" class="font-semibold"></span></p>
+                        <p class="text-xs text-slate-600">Status: <span id="inv-status" class="font-bold uppercase"></span></p>
+                        <p class="text-xs text-slate-600">Engineer: <span id="inv-engineer" class="font-bold text-sky-900"></span></p>
+                    </div>
+                </div>
+
+                <!-- Customer & Device Info Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4 text-xs">
+                    <div class="border border-slate-300 rounded-lg p-3 bg-slate-50">
+                        <h4 class="font-bold text-navy-900 uppercase border-b border-slate-300 pb-1 mb-2">Customer Details</h4>
+                        <p class="font-bold text-sm" id="inv-cust-name"></p>
+                        <p class="mt-1">Mobile: <span id="inv-cust-mobile" class="font-semibold"></span></p>
+                        <p class="mt-0.5">Address: <span id="inv-cust-address"></span></p>
+                    </div>
+                    <div class="border border-slate-300 rounded-lg p-3 bg-slate-50">
+                        <h4 class="font-bold text-navy-900 uppercase border-b border-slate-300 pb-1 mb-2">Device Information</h4>
+                        <p>Type: <span id="inv-device-type" class="font-bold"></span></p>
+                        <p class="mt-0.5">Brand/Model: <span id="inv-device-model" class="font-bold text-sky-900"></span></p>
+                        <p class="mt-0.5">Serial No.: <span id="inv-device-serial" class="font-mono"></span></p>
+                    </div>
+                </div>
+
+                <!-- Dedicated Hardware Configuration / Specs Box -->
+                <div id="inv-specs-box" class="border border-sky-300 bg-sky-50/70 rounded-lg p-3 mb-5 text-xs">
+                    <div class="flex items-center justify-between border-b border-sky-200 pb-1 mb-1.5">
+                        <span class="font-extrabold text-sky-950 uppercase tracking-wide">
+                            <i class="fa-solid fa-microchip text-sky-700 mr-1"></i> Hardware Configuration / Internal Specs
+                        </span>
+                        <span class="text-[10px] text-slate-500 font-semibold">Verified at Intake</span>
+                    </div>
+                    <p id="inv-specs-text" class="font-bold text-slate-900 text-xs tracking-wide"></p>
+                </div>
+
+                <!-- Dedicated New / Replaced Parts Table (Shown when parts exist) -->
+                <div id="inv-parts-section" class="hidden mb-5">
+                    <h4 class="font-extrabold text-emerald-900 uppercase text-[11px] tracking-wide mb-1.5 flex items-center gap-1.5">
+                        <i class="fa-solid fa-screwdriver-wrench text-emerald-700"></i> New / Replaced Parts Details
+                    </h4>
+                    <table class="w-full border-collapse border border-slate-300 text-xs">
+                        <thead>
+                            <tr class="bg-emerald-50 text-emerald-950 uppercase text-[10px]">
+                                <th class="border border-slate-300 px-2 py-1.5 text-center w-10">S.No</th>
+                                <th class="border border-slate-300 px-2 py-1.5 text-left">Part Name / Model</th>
+                                <th class="border border-slate-300 px-2 py-1.5 text-left">Serial No.</th>
+                                <th class="border border-slate-300 px-2 py-1.5 text-center">Warranty</th>
+                                <th class="border border-slate-300 px-2 py-1.5 text-center w-12">Qty</th>
+                                <th class="border border-slate-300 px-2 py-1.5 text-right w-20">Rate (₹)</th>
+                                <th class="border border-slate-300 px-2 py-1.5 text-right w-24">Amount (₹)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inv-parts-tbody"></tbody>
+                    </table>
+                </div>
+
+                <!-- Itemized Charges Table -->
+                <table class="w-full border-collapse border border-slate-300 text-sm mb-6">
+                    <thead>
+                        <tr class="bg-navy-900 text-white text-xs uppercase">
+                            <th class="border border-slate-300 px-3 py-2 text-left">Description / Reported Problem</th>
+                            <th class="border border-slate-300 px-3 py-2 text-right w-36">Amount (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="border border-slate-300 px-3 py-3">
+                                <p class="font-semibold" id="inv-problem"></p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Parts, Service & Repair Charges</p>
+                            </td>
+                            <td class="border border-slate-300 px-3 py-3 text-right font-semibold" id="inv-subtotal">₹0</td>
+                        </tr>
+                        <tr id="inv-gst-row">
+                            <td class="border border-slate-300 px-3 py-2 text-right text-xs font-semibold text-slate-600">GST @ 18%</td>
+                            <td class="border border-slate-300 px-3 py-2 text-right text-xs font-semibold" id="inv-gst">₹0</td>
+                        </tr>
+                        <tr class="bg-slate-100 font-bold">
+                            <td class="border border-slate-300 px-3 py-2 text-right">Grand Total</td>
+                            <td class="border border-slate-300 px-3 py-2 text-right text-navy-900" id="inv-total">₹0</td>
+                        </tr>
+                        <tr>
+                            <td class="border border-slate-300 px-3 py-2 text-right text-xs font-semibold text-emerald-700">Advance Paid</td>
+                            <td class="border border-slate-300 px-3 py-2 text-right text-xs font-bold text-emerald-700" id="inv-advance">₹0</td>
+                        </tr>
+                        <tr class="bg-orange-50 font-extrabold text-brand-orange">
+                            <td class="border border-slate-300 px-3 py-2.5 text-right uppercase">Balance Due</td>
+                            <td class="border border-slate-300 px-3 py-2.5 text-right text-base" id="inv-balance">₹0</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Terms & Signatures -->
+                <div class="text-[10px] text-slate-500 mb-8 leading-relaxed border-t border-slate-200 pt-3">
+                    <p class="font-bold text-slate-700 mb-1">Terms & Conditions:</p>
+                    <ul class="list-disc pl-4 space-y-0.5">
+                        <li>Insta Infoservices is not responsible for any data loss during repair or OS installation. Please keep a backup.</li>
+                        <li>Items not collected within 30 days of completion notice will be subject to storage risk.</li>
+                        <li>Warranty on replaced parts applies as per manufacturer/supplier terms only.</li>
+                    </ul>
+                </div>
+
+                <div class="flex justify-between items-end pt-8 text-xs font-semibold text-navy-900">
+                    <div class="text-center">
+                        <div class="border-t border-slate-400 w-40 pt-1">Customer Signature</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="border-t border-slate-400 w-48 pt-1">For Insta Infoservices<br><span class="text-[10px] font-normal text-slate-500">(Authorized Signatory)</span></div>
+                    </div>
+                </div>
+
+                <!-- Cut-Here Tear-Off Device Sticker Slip (डिवाइस पर चिपकाने के लिए) -->
+                <div class="mt-8 pt-4 border-t-2 border-dashed border-slate-400">
+                    <div class="text-center text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2">
+                        ✂ - - - - Cut Here & Paste on Device (डिवाइस पर चिपकाने के लिए) - - - - ✂
+                    </div>
+                    <div class="border-2 border-navy-900 rounded-lg p-3 bg-slate-50 max-w-md mx-auto">
+                        <div class="flex justify-between items-center border-b border-slate-300 pb-1.5 mb-2">
+                            <div class="flex items-center gap-1.5">
+                                <svg class="w-5 h-5" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="InstaInfo Services Logo">
+                                    <path d="M50 32V14M50 68V86M32 50H14M68 50H86" stroke="#0284c7" stroke-width="5" stroke-linecap="round"/>
+                                    <path d="M36 36L22 22M64 36L78 22M36 64L22 78" stroke="#0284c7" stroke-width="5" stroke-linecap="round"/>
+                                    <path d="M64 64L78 78M68 42L84 32M68 58L84 68" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+                                    <circle cx="50" cy="12" r="5" fill="#ffffff" stroke="#0284c7" stroke-width="4"/>
+                                    <circle cx="50" cy="88" r="5" fill="#ffffff" stroke="#0284c7" stroke-width="4"/>
+                                    <circle cx="12" cy="50" r="5" fill="#ffffff" stroke="#0284c7" stroke-width="4"/>
+                                    <circle cx="88" cy="50" r="5" fill="#ffffff" stroke="#f59e0b" stroke-width="4"/>
+                                    <rect x="33" y="33" width="34" height="34" rx="7" fill="#ffffff" stroke="#0284c7" stroke-width="5"/>
+                                    <rect x="40" y="40" width="20" height="20" rx="3" fill="#0284c7"/>
+                                </svg>
+                                <span class="font-extrabold text-xs text-navy-900 tracking-tight">INSTA INFO <span class="text-sky-600">SERVICES</span></span>
+                            </div>
+                            <span class="bg-navy-900 text-white text-[10px] font-bold px-2 py-0.5 rounded" id="tag-job-id"></span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] leading-snug">
+                            <div><span class="font-bold text-slate-600">Name:</span> <span id="tag-cust-name" class="font-bold text-slate-900"></span></div>
+                            <div><span class="font-bold text-slate-600">Mob:</span> <span id="tag-cust-mobile" class="font-bold text-slate-900"></span></div>
+                            <div class="col-span-2"><span class="font-bold text-slate-600">Device:</span> <span id="tag-device" class="font-semibold text-sky-900"></span></div>
+                            <div class="col-span-2 truncate"><span class="font-bold text-slate-600">Problem:</span> <span id="tag-problem" class="text-slate-800"></span></div>
+                            <div><span class="font-bold text-slate-600">Date:</span> <span id="tag-date"></span></div>
+                            <div><span class="font-bold text-slate-600">Eng:</span> <span id="tag-engineer" class="font-semibold"></span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application JavaScript -->
+    <script>
+        // Storage Keys
+        const STORAGE_KEY = 'insta_infoservices_jobs_v1';
+        const CUSTOM_MODELS_KEY = 'insta_infoservices_custom_models_v1';
+        const WA_CONFIG_KEY = 'insta_infoservices_wa_config_v1';
+        const WA_LOGS_KEY = 'insta_infoservices_wa_logs_v1';
+        let jobs = [];
+        let customModelsMap = {};
+        let pendingDeleteId = null;
+        let waConfig = { mode: 'direct' };
+        let waLogs = [];
+
+        // Multi-Branch Address Directory
+        const BRANCH_INFO = {
+            'Main Office': {
+                label: 'Branch 1: Main Office',
+                short: 'Main Office',
+                address: 'Devi Mandap Road, Near Naya Bazar, Piska Nagri, Naro, Ranchi-835303',
+                badgeClass: 'bg-sky-100 text-sky-800 border-sky-300'
+            },
+            'Lodhma Road': {
+                label: 'Branch 2: Lodhma Road',
+                short: 'Lodhma Road',
+                address: 'Lodhma Road, Near LPS School & Check Post, Piska Nagri, Ranchi-835303',
+                badgeClass: 'bg-teal-100 text-teal-800 border-teal-300'
+            }
+        };
+
+        // Smart Brand & Model Suggestions by Device Type
+        const DEFAULT_BRAND_MODELS = {
+            'Laptop': ['HP Pavilion 15', 'Dell Inspiron 15', 'Lenovo ThinkPad E14', 'Acer Aspire 5', 'Asus VivoBook 15', 'HP ProBook 440', 'Dell Latitude 5420'],
+            'Desktop Computer': ['Dell OptiPlex 3070', 'HP ProDesk 400', 'Lenovo ThinkCentre M720', 'Custom Assembled PC', 'HP EliteDesk 800'],
+            'Printer': ['HP LaserJet M1005 MFP', 'Canon Pixma G2020', 'Epson EcoTank L3210', 'Brother DCP-L2520D', 'HP Ink Tank 315'],
+            'Cartridge Refill': ['HP 12A Toner Refill', 'HP 88A Toner Refill', 'HP 78A Toner Refill', 'Canon 925 / 325 Toner', 'Brother TN-2365 Refill', 'HP 803 / 680 Ink Refill', 'Canon 790 Ink Bottle Refill', 'Epson 003 Ink Refill'],
+            'Monitor': ['Dell E2222H', 'HP M22f FHD', 'LG 24MK430H IPS', 'Samsung LF24T350', 'BenQ GW2480', 'Acer EK220Q', 'Zebronics ZEB-V19HD'],
+            'Plotter': ['HP DesignJet T210', 'Canon imagePROGRAF TA-20', 'Epson SureColor SC-T3130'],
+            'CCTV / DVR / NVR': ['Hikvision 4CH DVR', 'CP Plus 8CH DVR', 'Dahua 4CH NVR', 'Hikvision 2MP Dome Camera', 'CP Plus 2.4MP Bullet'],
+            'Speaker / Gaming Machine': ['JBL Flip / PartyBox', 'Sony Home Theatre', 'Zebronics Tower Speaker', 'Custom Gaming Rig RTX'],
+            'Computer Accessories': ['Keyboard', 'Wireless Mouse', 'UPS (600VA)', 'UPS (1kVA)', 'Wi-Fi Router', 'Toner/Cartridge', 'HDMI/VGA Cable', 'External HDD/SSD', 'Webcam', 'Headset', 'Cooling Pad', 'SMPS/Adapter']
+        };
+
+        function loadCustomModels() {
+            try {
+                const stored = localStorage.getItem(CUSTOM_MODELS_KEY);
+                customModelsMap = stored ? JSON.parse(stored) : {};
+            } catch (e) {
+                customModelsMap = {};
+            }
+        }
+
+        function rememberBrandModel(deviceType, modelName) {
+            if (!deviceType || !modelName) return;
+            if (!customModelsMap[deviceType]) customModelsMap[deviceType] = [];
+            const base = DEFAULT_BRAND_MODELS[deviceType] || [];
+            if (!base.includes(modelName) && !customModelsMap[deviceType].includes(modelName)) {
+                customModelsMap[deviceType].unshift(modelName);
+                if (customModelsMap[deviceType].length > 15) customModelsMap[deviceType].pop();
+                try {
+                    localStorage.setItem(CUSTOM_MODELS_KEY, JSON.stringify(customModelsMap));
+                } catch (e) {}
+            }
+        }
+
+        function onDeviceTypeChange() {
+            const deviceType = document.getElementById('device-type').value;
+            const datalist = document.getElementById('brand-model-list');
+            const chipsContainer = document.getElementById('brand-quick-chips');
+            const quickLabel = document.getElementById('quick-device-label');
+            const cpuInput = document.getElementById('spec-cpu');
+            const cpuChipsContainer = document.getElementById('cpu-quick-chips');
+
+            const defaults = DEFAULT_BRAND_MODELS[deviceType] || [];
+            const customs = customModelsMap[deviceType] || [];
+            const merged = [...new Set([...customs, ...defaults])];
+
+            quickLabel.textContent = deviceType;
+            datalist.innerHTML = merged.map(m => `<option value="${m}">`).join('');
+            chipsContainer.innerHTML = merged.slice(0, 12).map(m => `
+                <button type="button" onclick="selectQuickModel('${m.replace(/'/g, "\\'")}')" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white hover:bg-sky-100 text-sky-900 border border-sky-200 transition shadow-sm">
+                    ${m}
+                </button>
+            `).join('');
+
+            // Toggle tailored spec rows
+            const isMonitor = deviceType === 'Monitor';
+            const isAccessory = deviceType === 'Computer Accessories';
+            document.getElementById('monitor-specs-row').classList.toggle('hidden', !isMonitor);
+            document.getElementById('accessories-specs-row').classList.toggle('hidden', !isAccessory);
+
+            if (isMonitor) {
+                cpuInput.placeholder = 'e.g. HDMI + VGA Port / Stand Missing';
+                cpuChipsContainer.innerHTML = `
+                    <button type="button" onclick="quickSetSpec('spec-cpu', 'HDMI + VGA')" class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 hover:bg-indigo-200 text-indigo-800 transition">HDMI+VGA</button>
+                    <button type="button" onclick="quickSetSpec('spec-cpu', 'DisplayPort')" class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 hover:bg-indigo-200 text-indigo-800 transition">DP</button>
+                `;
+            } else if (isAccessory) {
+                cpuInput.placeholder = 'e.g. USB Wireless / 2.4GHz / Brand New';
+                cpuChipsContainer.innerHTML = `
+                    <button type="button" onclick="quickSetSpec('spec-cpu', 'Wired USB')" class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 hover:bg-indigo-200 text-indigo-800 transition">Wired USB</button>
+                    <button type="button" onclick="quickSetSpec('spec-cpu', 'Wireless 2.4GHz')" class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 hover:bg-indigo-200 text-indigo-800 transition">Wireless</button>
+                `;
+            } else {
+                cpuInput.placeholder = 'e.g. Intel Core i5 / AMD Ryzen 5';
+                cpuChipsContainer.innerHTML = `
+                    <button type="button" onclick="quickSetSpec('spec-cpu', 'Intel Core i3')" class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 hover:bg-indigo-200 text-indigo-800 transition">i3</button>
+                    <button type="button" onclick="quickSetSpec('spec-cpu', 'Intel Core i5')" class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 hover:bg-indigo-200 text-indigo-800 transition">i5</button>
+                    <button type="button" onclick="quickSetSpec('spec-cpu', 'Ryzen 5')" class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 hover:bg-indigo-200 text-indigo-800 transition">Ryzen 5</button>
+                `;
+            }
+
+            updateSpecPreview();
+        }
+
+        function selectQuickModel(modelName) {
+            document.getElementById('device-model').value = modelName;
+            if (document.getElementById('device-type').value === 'Computer Accessories') {
+                document.getElementById('spec-acc-type').value = modelName;
+            }
+            updateSpecPreview();
+        }
+
+        // Quick-select helper for Hardware Spec fields
+        function quickSetSpec(fieldId, value) {
+            document.getElementById(fieldId).value = value;
+            updateSpecPreview();
+        }
+
+        // Clear all hardware specification fields
+        function clearSpecs() {
+            document.getElementById('spec-ram').value = '';
+            document.getElementById('spec-ssd').value = '';
+            document.getElementById('spec-hdd').value = '';
+            document.getElementById('spec-cpu').value = '';
+            document.getElementById('spec-mon-size').value = '';
+            document.getElementById('spec-mon-panel').value = '';
+            document.getElementById('spec-mon-res').value = '';
+            document.getElementById('spec-acc-type').value = '';
+            document.getElementById('spec-acc-capacity').value = '';
+            document.getElementById('spec-acc-warranty').value = '';
+            updateSpecPreview();
+        }
+
+        // Live Hardware Profile Preview Badges
+        function updateSpecPreview() {
+            const container = document.getElementById('live-spec-badges');
+            const model = document.getElementById('device-model').value.trim();
+            const ram = document.getElementById('spec-ram').value;
+            const ssd = document.getElementById('spec-ssd').value;
+            const hdd = document.getElementById('spec-hdd').value;
+            const cpu = document.getElementById('spec-cpu').value.trim();
+            const monSize = document.getElementById('spec-mon-size').value;
+            const monPanel = document.getElementById('spec-mon-panel').value;
+            const monRes = document.getElementById('spec-mon-res').value;
+            const accType = document.getElementById('spec-acc-type').value.trim();
+            const accCapacity = document.getElementById('spec-acc-capacity').value.trim();
+            const accWarranty = document.getElementById('spec-acc-warranty').value.trim();
+
+            const badges = [];
+            if (model) {
+                badges.push(`<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-800 text-white"><i class="fa-solid fa-laptop text-[10px] text-sky-300"></i>${model}</span>`);
+            }
+            if (ram) {
+                badges.push(`<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-800 border border-sky-300"><i class="fa-solid fa-memory text-[10px]"></i>${ram}</span>`);
+            }
+            if (ssd) {
+                badges.push(`<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300"><i class="fa-solid fa-hard-drive text-[10px]"></i>${ssd}</span>`);
+            }
+            if (hdd) {
+                badges.push(`<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300"><i class="fa-solid fa-database text-[10px]"></i>${hdd}</span>`);
+            }
+            if (cpu) {
+                badges.push(`<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-300"><i class="fa-solid fa-microchip text-[10px]"></i>${cpu}</span>`);
+            }
+            if (monSize) {
+                badges.push(`<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-cyan-100 text-cyan-800 border border-cyan-300"><i class="fa-solid fa-display text-[10px]"></i>${monSize}</span>`);
+            }
+            if (monPanel) {
+                badges.push(`<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-800 border border-sky-300">${monPanel}</span>`);
+            }
+            if (monRes) {
+                badges.push(`<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-300">${monRes}</span>`);
+            }
+            if (accType) {
+                badges.push(`<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-violet-100 text-violet-800 border border-violet-300">${accType}</span>`);
+            }
+            if (accCapacity) {
+                badges.push(`<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">${accCapacity}</span>`);
+            }
+            if (accWarranty) {
+                badges.push(`<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">${accWarranty}</span>`);
+            }
+
+            if (badges.length === 0) {
+                container.innerHTML = `<span class="text-xs text-slate-400 italic">Select Brand/Model, RAM, SSD, or Processor above...</span>`;
+            } else {
+                container.innerHTML = badges.join('');
+            }
+        }
+
+        // Format readable specs string for Invoice & WhatsApp
+        function formatSpecsSummary(job) {
+            const parts = [];
+            if (job.ram) parts.push(`RAM: ${job.ram}`);
+            if (job.ssd) parts.push(`SSD: ${job.ssd}`);
+            if (job.hdd) parts.push(`HDD: ${job.hdd}`);
+            if (job.cpu) parts.push(`Spec: ${job.cpu}`);
+            if (job.monSize) parts.push(`Size: ${job.monSize}`);
+            if (job.monPanel) parts.push(`Panel: ${job.monPanel}`);
+            if (job.monRes) parts.push(`Res: ${job.monRes}`);
+            if (job.accType) parts.push(`Type: ${job.accType}`);
+            if (job.accCapacity) parts.push(`Capacity: ${job.accCapacity}`);
+            if (job.accWarranty) parts.push(`Warranty: ${job.accWarranty}`);
+            return parts.length > 0 ? parts.join('  |  ') : 'Standard Configuration';
+        }
+
+        // Common IT Repair Parts for Quick-Add Chips
+        const QUICK_REPAIR_PARTS = [
+            { name: 'Cartridge Refill (Black)', warranty: 'No Warranty', price: 250 },
+            { name: '256GB NVMe SSD', warranty: '3 Years', price: 1850 },
+            { name: '512GB NVMe SSD', warranty: '3 Years', price: 3200 },
+            { name: '8GB DDR4 RAM', warranty: '3 Years', price: 1650 },
+            { name: 'Laptop Battery', warranty: '6 Months', price: 1900 },
+            { name: '65W Adapter', warranty: '6 Months', price: 950 },
+            { name: 'Laptop Keyboard', warranty: '6 Months', price: 1200 },
+            { name: '15.6" LED Screen', warranty: '1 Year', price: 4200 },
+            { name: 'HP 12A Toner', warranty: 'No Warranty', price: 450 },
+            { name: 'Power Cable', warranty: '1 Month', price: 150 },
+            { name: 'Thermal Paste', warranty: 'No Warranty', price: 250 }
+        ];
+
+        const WARRANTY_OPTIONS = ['No Warranty', '1 Month', '3 Months', '6 Months', '1 Year', '2 Years', '3 Years'];
+
+        function renderQuickPartsChips() {
+            const container = document.getElementById('quick-parts-chips');
+            if (!container) return;
+            container.innerHTML = QUICK_REPAIR_PARTS.map((p, idx) => `
+                <button type="button" onclick="quickAddPart(${idx})" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 transition shadow-sm">
+                    + ${p.name}
+                </button>
+            `).join('');
+        }
+
+        function quickAddPart(idx) {
+            const preset = QUICK_REPAIR_PARTS[idx];
+            if (!preset) return;
+            addPartRow({ name: preset.name, serial: '', warranty: preset.warranty, qty: 1, price: preset.price });
+        }
+
+        function addPartRow(part = {}) {
+            const tbody = document.getElementById('parts-rows-body');
+            if (!tbody) return;
+            const tr = document.createElement('tr');
+            tr.className = 'part-row hover:bg-emerald-50/40 transition';
+            const qty = Number(part.qty) || 1;
+            const price = Number(part.price) || 0;
+            const lineTotal = qty * price;
+            const warranty = part.warranty || '1 Year';
+            const warrantyOptsHtml = WARRANTY_OPTIONS.map(w => `<option value="${w}" ${w === warranty ? 'selected' : ''}>${w}</option>`).join('');
+            const safeName = String(part.name || '').replace(/"/g, '&quot;');
+            const safeSerial = String(part.serial || '').replace(/"/g, '&quot;');
+
+            tr.innerHTML = `
+                <td class="px-2 py-1.5">
+                    <input type="text" list="part-name-list" value="${safeName}" placeholder="e.g. 256GB NVMe SSD" oninput="recalcPartsTotal()" class="part-name w-full border border-slate-200 rounded px-2 py-1.5 text-xs font-semibold outline-none focus:ring-1 focus:ring-emerald-500">
+                </td>
+                <td class="px-2 py-1.5">
+                    <input type="text" value="${safeSerial}" placeholder="Optional S/N" class="part-serial w-full border border-slate-200 rounded px-2 py-1.5 text-xs font-mono outline-none focus:ring-1 focus:ring-emerald-500">
+                </td>
+                <td class="px-2 py-1.5">
+                    <select class="part-warranty w-full border border-slate-200 rounded px-2 py-1.5 text-xs font-semibold bg-white outline-none focus:ring-1 focus:ring-emerald-500">${warrantyOptsHtml}</select>
+                </td>
+                <td class="px-2 py-1.5">
+                    <input type="number" min="1" step="1" value="${qty}" oninput="recalcPartsTotal()" class="part-qty w-full border border-slate-200 rounded px-1.5 py-1.5 text-xs font-bold text-center outline-none focus:ring-1 focus:ring-emerald-500">
+                </td>
+                <td class="px-2 py-1.5">
+                    <input type="number" min="0" step="1" value="${price}" oninput="recalcPartsTotal()" class="part-price w-full border border-slate-200 rounded px-2 py-1.5 text-xs font-bold text-right outline-none focus:ring-1 focus:ring-emerald-500">
+                </td>
+                <td class="px-2 py-1.5">
+                    <input type="text" readonly value="₹${lineTotal.toLocaleString('en-IN')}" class="part-line-total w-full bg-slate-50 border border-slate-200 rounded px-2 py-1.5 text-xs font-extrabold text-right text-emerald-900">
+                </td>
+                <td class="px-2 py-1.5 text-center">
+                    <button type="button" onclick="removePartRow(this)" title="Remove Part" class="w-7 h-7 rounded bg-red-50 hover:bg-red-600 text-red-600 hover:text-white inline-flex items-center justify-center transition">
+                        <i class="fa-solid fa-trash text-[11px]"></i>
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+            updatePartsEmptyHint();
+            recalcPartsTotal();
+        }
+
+        function removePartRow(btn) {
+            const tr = btn.closest('tr');
+            if (tr) tr.remove();
+            updatePartsEmptyHint();
+            recalcPartsTotal();
+        }
+
+        function updatePartsEmptyHint() {
+            const tbody = document.getElementById('parts-rows-body');
+            const hint = document.getElementById('parts-empty-hint');
+            if (!tbody || !hint) return;
+            hint.classList.toggle('hidden', tbody.querySelectorAll('tr.part-row').length > 0);
+        }
+
+        function getPartsFromForm() {
+            const rows = document.querySelectorAll('#parts-rows-body tr.part-row');
+            const list = [];
+            rows.forEach(tr => {
+                const name = tr.querySelector('.part-name').value.trim();
+                const serial = tr.querySelector('.part-serial').value.trim();
+                const warranty = tr.querySelector('.part-warranty').value;
+                const qty = Math.max(1, parseInt(tr.querySelector('.part-qty').value, 10) || 1);
+                const price = Math.max(0, parseFloat(tr.querySelector('.part-price').value) || 0);
+                if (name) {
+                    list.push({ name, serial, warranty, qty, price, total: qty * price });
+                }
+            });
+            return list;
+        }
+
+        function recalcPartsTotal() {
+            const rows = document.querySelectorAll('#parts-rows-body tr.part-row');
+            let sum = 0;
+            rows.forEach(tr => {
+                const qty = Math.max(1, parseInt(tr.querySelector('.part-qty').value, 10) || 1);
+                const price = Math.max(0, parseFloat(tr.querySelector('.part-price').value) || 0);
+                const lineTotal = qty * price;
+                sum += lineTotal;
+                const totalInput = tr.querySelector('.part-line-total');
+                if (totalInput) totalInput.value = `₹${lineTotal.toLocaleString('en-IN')}`;
+            });
+            const display = document.getElementById('parts-total-display');
+            if (display) display.textContent = `₹${sum.toLocaleString('en-IN')}`;
+            if (rows.length > 0) {
+                document.getElementById('repair-cost').value = sum;
+            }
+            calculateBilling();
+        }
+
+        function loadPartsIntoForm(partsArray) {
+            const tbody = document.getElementById('parts-rows-body');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            if (Array.isArray(partsArray) && partsArray.length > 0) {
+                partsArray.forEach(p => addPartRow(p));
+            }
+            updatePartsEmptyHint();
+            const display = document.getElementById('parts-total-display');
+            if (display && (!partsArray || partsArray.length === 0)) {
+                display.textContent = '₹0';
+            }
+        }
+
+        function formatPartsShort(partsArray) {
+            if (!Array.isArray(partsArray) || partsArray.length === 0) return '';
+            const shortWarranty = w => (w || '').replace(' Years', 'Yr').replace(' Year', 'Yr').replace(' Months', 'Mo').replace(' Month', 'Mo').replace('No Warranty', 'No Wty');
+            return partsArray.map(p => `${p.name} (${shortWarranty(p.warranty)})`).join(', ');
+        }
+
+        // Load from localStorage (with realistic pre-loaded sample jobs if empty)
+        function loadJobs() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                if (stored !== null) {
+                    jobs = JSON.parse(stored);
+                } else {
+                    const today = new Date().toISOString().split('T')[0];
+                    jobs = [
+                        {
+                            id: 'II-2026-001',
+                            date: today,
+                            status: 'In Progress',
+                            branch: 'Main Office',
+                            deviceType: 'Laptop',
+                            customerName: 'Amit Kumar Verma',
+                            customerMobile: '9835142210',
+                            customerAddress: 'Near LPS School, Piska Nagri, Ranchi',
+                            deviceModel: 'HP Pavilion 15',
+                            deviceSerial: '5CD1248KLP',
+                            ram: '8 GB DDR4',
+                            ssd: '512 GB NVMe',
+                            hdd: '',
+                            cpu: 'Intel Core i5',
+                            parts: [
+                                { name: '256GB NVMe SSD', serial: 'WD256-98421', warranty: '3 Years', qty: 1, price: 1850, total: 1850 },
+                                { name: 'Thermal Paste', serial: '', warranty: 'No Warranty', qty: 1, price: 250, total: 250 }
+                            ],
+                            engineerName: 'Pravesh Kumar',
+                            problem: 'Windows 11 OS Installation, Hinges Repair & Thermal Paste',
+                            repairCost: 2100,
+                            gstEnabled: true,
+                            gstAmount: 378,
+                            total: 2478,
+                            advance: 1000,
+                            balance: 1478
+                        },
+                        {
+                            id: 'II-2026-002',
+                            date: today,
+                            status: 'Ready',
+                            branch: 'Main Office',
+                            deviceType: 'Desktop Computer',
+                            customerName: 'Rakesh Sharma',
+                            customerMobile: '9431187654',
+                            customerAddress: 'Naya Bazar, Nagri, Ranchi',
+                            deviceModel: 'Dell OptiPlex 3070',
+                            deviceSerial: 'DLOPT9921X',
+                            ram: '16 GB DDR4',
+                            ssd: '256 GB NVMe',
+                            hdd: '1 TB HDD',
+                            cpu: 'Intel Core i7',
+                            parts: [
+                                { name: '8GB DDR4 RAM', serial: 'CRU-8G-7721', warranty: '3 Years', qty: 1, price: 1650, total: 1650 },
+                                { name: 'SMPS 450W', serial: 'FRN-450-112', warranty: '1 Year', qty: 1, price: 850, total: 850 }
+                            ],
+                            engineerName: 'Rohan Verma',
+                            problem: 'SMPS Replacement & SSD Boot Optimization',
+                            repairCost: 2500,
+                            gstEnabled: false,
+                            gstAmount: 0,
+                            total: 2500,
+                            advance: 2500,
+                            balance: 0
+                        },
+                        {
+                            id: 'II-2026-003',
+                            date: today,
+                            status: 'Pending',
+                            branch: 'Lodhma Road',
+                            deviceType: 'Printer',
+                            customerName: 'Suman Enterprises',
+                            customerMobile: '9123456780',
+                            customerAddress: 'Lodhma Road, Piska Nagri, Ranchi',
+                            deviceModel: 'HP LaserJet M1005 MFP',
+                            deviceSerial: 'CNB8J44102',
+                            ram: '',
+                            ssd: '',
+                            hdd: '',
+                            cpu: 'Laser Mono',
+                            parts: [
+                                { name: 'HP 12A Toner', serial: '', warranty: 'No Warranty', qty: 1, price: 450, total: 450 }
+                            ],
+                            engineerName: 'Amit Sharma',
+                            problem: 'Scanner Cable Issue & Teflon Roller Service',
+                            repairCost: 1200,
+                            gstEnabled: true,
+                            gstAmount: 216,
+                            total: 1416,
+                            advance: 500,
+                            balance: 916
+                        }
+                    ];
+                    persistJobs();
+                }
+            } catch (e) {
+                console.error('Failed to load jobs:', e);
+                jobs = [];
+            }
+        }
+
+        // Save to localStorage
+        function persistJobs() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(jobs));
+            } catch (e) {
+                showToast('Storage error! Could not save data.', 'error');
+            }
+        }
+
+        // Generate Auto Job ID (e.g., II-2026-001)
+        function generateNextJobId() {
+            const year = new Date().getFullYear();
+            const prefix = `II-${year}-`;
+            let maxNum = 0;
+            jobs.forEach(j => {
+                if (j.id && j.id.startsWith(prefix)) {
+                    const num = parseInt(j.id.slice(prefix.length), 10);
+                    if (!isNaN(num) && num > maxNum) maxNum = num;
+                }
+            });
+            return `${prefix}${String(maxNum + 1).padStart(3, '0')}`;
+        }
+
+        // Initialize App on Load
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('current-year').textContent = new Date().getFullYear();
+            loadCustomModels();
+            loadWaConfig();
+            loadWaLogs();
+            loadJobs();
+            renderQuickPartsChips();
+            resetForm();
+            renderTable();
+            updateDashboard();
+        });
+
+        // Live Billing Calculation
+        function calculateBilling() {
+            const cost = parseFloat(document.getElementById('repair-cost').value) || 0;
+            const gstEnabled = document.getElementById('gst-toggle').checked;
+            const advance = parseFloat(document.getElementById('advance-paid').value) || 0;
+
+            const gstAmount = gstEnabled ? Math.round(cost * 0.18) : 0;
+            const total = cost + gstAmount;
+            const balance = Math.max(0, total - advance);
+
+            document.getElementById('calc-total').textContent = `₹${total.toLocaleString('en-IN')}`;
+            document.getElementById('calc-gst-note').textContent = `(GST: ₹${gstAmount.toLocaleString('en-IN')})`;
+            document.getElementById('calc-balance').textContent = `₹${balance.toLocaleString('en-IN')}`;
+
+            return { cost, gstEnabled, gstAmount, total, advance, balance };
+        }
+
+        // Reset Form to New Job Mode
+        function resetForm() {
+            document.getElementById('service-form').reset();
+            document.getElementById('edit-job-id').value = '';
+            document.getElementById('job-id').value = generateNextJobId();
+            document.getElementById('job-date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('form-title').textContent = 'Create New Service Job Card & Invoice';
+            document.getElementById('save-btn').innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Job Card';
+            loadPartsIntoForm([]);
+            onDeviceTypeChange();
+            calculateBilling();
+        }
+
+        // Scroll to form for new job
+        function openNewJobForm() {
+            resetForm();
+            document.getElementById('job-form-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Save or Update Job Card
+        function saveJob(event, keepCustomerForNext = false) {
+            if (event) event.preventDefault();
+
+            const form = document.getElementById('service-form');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            const editId = document.getElementById('edit-job-id').value;
+            const jobId = document.getElementById('job-id').value;
+            const billing = calculateBilling();
+            const deviceType = document.getElementById('device-type').value;
+            const deviceModel = document.getElementById('device-model').value.trim();
+
+            // Remember custom Brand/Model for future suggestions
+            rememberBrandModel(deviceType, deviceModel);
+
+            const jobData = {
+                id: jobId,
+                date: document.getElementById('job-date').value,
+                status: document.getElementById('job-status').value,
+                branch: document.getElementById('job-branch').value || 'Main Office',
+                deviceType: deviceType,
+                customerName: document.getElementById('cust-name').value.trim(),
+                customerMobile: document.getElementById('cust-mobile').value.trim(),
+                customerAddress: document.getElementById('cust-address').value.trim() || 'Piska Nagri, Ranchi',
+                deviceModel: deviceModel,
+                deviceSerial: document.getElementById('device-serial').value.trim() || 'N/A',
+                ram: document.getElementById('spec-ram').value,
+                ssd: document.getElementById('spec-ssd').value,
+                hdd: document.getElementById('spec-hdd').value,
+                cpu: document.getElementById('spec-cpu').value.trim(),
+                monSize: document.getElementById('spec-mon-size').value,
+                monPanel: document.getElementById('spec-mon-panel').value,
+                monRes: document.getElementById('spec-mon-res').value,
+                accType: document.getElementById('spec-acc-type').value.trim(),
+                accCapacity: document.getElementById('spec-acc-capacity').value.trim(),
+                accWarranty: document.getElementById('spec-acc-warranty').value.trim(),
+                parts: getPartsFromForm(),
+                engineerName: document.getElementById('service-engineer').value.trim() || 'Unassigned',
+                problem: document.getElementById('problem-desc').value.trim(),
+                repairCost: billing.cost,
+                gstEnabled: billing.gstEnabled,
+                gstAmount: billing.gstAmount,
+                total: billing.total,
+                advance: billing.advance,
+                balance: billing.balance
+            };
+
+            if (editId) {
+                const idx = jobs.findIndex(j => j.id === editId);
+                if (idx !== -1) {
+                    jobs[idx] = jobData;
+                    showToast(`Job Card ${jobId} updated successfully!`);
+                }
+            } else {
+                jobs.unshift(jobData);
+                showToast(`Job Card ${jobId} created successfully!`);
+            }
+
+            persistJobs();
+            renderTable();
+            updateDashboard();
+            if (document.getElementById('auto-wa-notify').checked) {
+                sendWhatsApp(jobId);
+            }
+
+            if (keepCustomerForNext) {
+                const savedCust = {
+                    name: jobData.customerName,
+                    mobile: jobData.customerMobile,
+                    address: jobData.customerAddress,
+                    branch: jobData.branch,
+                    engineer: jobData.engineerName === 'Unassigned' ? '' : jobData.engineerName
+                };
+                resetForm();
+                document.getElementById('cust-name').value = savedCust.name;
+                document.getElementById('cust-mobile').value = savedCust.mobile;
+                document.getElementById('cust-address').value = savedCust.address;
+                document.getElementById('job-branch').value = savedCust.branch;
+                document.getElementById('service-engineer').value = savedCust.engineer;
+                document.getElementById('device-type').focus();
+                showToast(`Saved! New Job ID (${document.getElementById('job-id').value}) ready for ${savedCust.name}'s next device.`, 'info');
+            } else {
+                resetForm();
+            }
+        }
+
+        // Add another separate job/bill for an existing customer from the table
+        function addAnotherDeviceForCustomer(jobId) {
+            const job = jobs.find(j => j.id === jobId);
+            if (!job) return;
+            resetForm();
+            document.getElementById('cust-name').value = job.customerName;
+            document.getElementById('cust-mobile').value = job.customerMobile;
+            document.getElementById('cust-address').value = job.customerAddress;
+            document.getElementById('job-branch').value = job.branch || 'Main Office';
+            document.getElementById('service-engineer').value = job.engineerName === 'Unassigned' ? '' : (job.engineerName || '');
+            document.getElementById('job-form-section').scrollIntoView({ behavior: 'smooth' });
+            document.getElementById('device-type').focus();
+            showToast(`New separate bill started for ${job.customerName} (${document.getElementById('job-id').value})`, 'info');
+        }
+
+        // Update Dashboard Summary Cards & Visual Status Progress Bar
+        function updateDashboard() {
+            const totalJobs = jobs.length;
+            const pendingJobs = jobs.filter(j => j.status === 'Pending').length;
+            const progressJobs = jobs.filter(j => j.status === 'In Progress').length;
+            const readyJobs = jobs.filter(j => j.status === 'Ready').length;
+            const deliveredJobs = jobs.filter(j => j.status === 'Delivered').length;
+            const totalRevenue = jobs.reduce((sum, j) => sum + (Number(j.total) || 0), 0);
+
+            document.getElementById('stat-total-jobs').textContent = totalJobs;
+            document.getElementById('stat-pending-jobs').textContent = pendingJobs;
+            document.getElementById('stat-progress-jobs').textContent = progressJobs;
+            document.getElementById('stat-ready-jobs').textContent = readyJobs;
+            document.getElementById('stat-revenue').textContent = `₹${totalRevenue.toLocaleString('en-IN')}`;
+
+            // Calculate percentage breakdown for visual progress bar
+            const pctPending = totalJobs ? Math.round((pendingJobs / totalJobs) * 100) : 0;
+            const pctProgress = totalJobs ? Math.round((progressJobs / totalJobs) * 100) : 0;
+            const pctReady = totalJobs ? Math.round((readyJobs / totalJobs) * 100) : 0;
+            const pctDelivered = totalJobs ? Math.max(0, 100 - pctPending - pctProgress - pctReady) : 0;
+
+            document.getElementById('pct-pending').textContent = `${pctPending}%`;
+            document.getElementById('pct-progress').textContent = `${pctProgress}%`;
+            document.getElementById('pct-ready').textContent = `${pctReady}%`;
+            document.getElementById('pct-delivered').textContent = `${pctDelivered}%`;
+
+            document.getElementById('bar-pending').style.width = `${pctPending}%`;
+            document.getElementById('bar-progress').style.width = `${pctProgress}%`;
+            document.getElementById('bar-ready').style.width = `${pctReady}%`;
+            document.getElementById('bar-delivered').style.width = `${pctDelivered}%`;
+        }
+
+        // Quick Actions helpers
+        function filterByStatus(status) {
+            document.getElementById('status-filter').value = status;
+            renderTable();
+            document.getElementById('jobs-table-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function filterPendingReport() {
+            filterByStatus('Pending');
+            showToast('Showing Pending Repairs report', 'info');
+        }
+
+        function printLastBill() {
+            if (jobs.length === 0) {
+                showToast('No job cards available to print yet.', 'error');
+                return;
+            }
+            openPrintModal(jobs[0].id);
+        }
+
+        // Color-coded status classes for inline dropdowns & badges
+        function getStatusSelectClasses(status) {
+            const styles = {
+                'Pending': 'bg-amber-100 text-amber-800 border-amber-300',
+                'In Progress': 'bg-indigo-100 text-indigo-800 border-indigo-300',
+                'Ready': 'bg-emerald-100 text-emerald-800 border-emerald-300',
+                'Delivered': 'bg-sky-100 text-sky-800 border-sky-300'
+            };
+            return styles[status] || styles['Pending'];
+        }
+
+        // Get Status Badge HTML
+        function getStatusBadge(status) {
+            const cls = getStatusSelectClasses(status);
+            return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border ${cls}">${status}</span>`;
+        }
+
+        // Render Jobs Table
+        function renderTable() {
+            const tbody = document.getElementById('jobs-table-body');
+            const emptyState = document.getElementById('empty-state');
+            const query = document.getElementById('search-input').value.toLowerCase().trim();
+            const filterBranch = document.getElementById('branch-filter').value;
+            const filterStatus = document.getElementById('status-filter').value;
+
+            const filtered = jobs.filter(j => {
+                const jobBranch = j.branch || 'Main Office';
+                const matchesBranch = filterBranch === 'All' || jobBranch === filterBranch;
+                const matchesStatus = filterStatus === 'All' || j.status === filterStatus;
+                const matchesQuery = !query ||
+                    j.id.toLowerCase().includes(query) ||
+                    j.customerName.toLowerCase().includes(query) ||
+                    j.customerMobile.includes(query) ||
+                    jobBranch.toLowerCase().includes(query) ||
+                    j.deviceType.toLowerCase().includes(query) ||
+                    j.deviceModel.toLowerCase().includes(query) ||
+                    (j.ram && j.ram.toLowerCase().includes(query)) ||
+                    (j.ssd && j.ssd.toLowerCase().includes(query)) ||
+                    (j.hdd && j.hdd.toLowerCase().includes(query)) ||
+                    (j.cpu && j.cpu.toLowerCase().includes(query)) ||
+                    (j.monSize && j.monSize.toLowerCase().includes(query)) ||
+                    (j.monPanel && j.monPanel.toLowerCase().includes(query)) ||
+                    (j.monRes && j.monRes.toLowerCase().includes(query)) ||
+                    (j.accType && j.accType.toLowerCase().includes(query)) ||
+                    (j.accCapacity && j.accCapacity.toLowerCase().includes(query)) ||
+                    (j.accWarranty && j.accWarranty.toLowerCase().includes(query)) ||
+                    (Array.isArray(j.parts) && j.parts.some(p =>
+                        (p.name && p.name.toLowerCase().includes(query)) ||
+                        (p.serial && p.serial.toLowerCase().includes(query))
+                    )) ||
+                    (j.engineerName && j.engineerName.toLowerCase().includes(query)) ||
+                    j.problem.toLowerCase().includes(query);
+                return matchesBranch && matchesStatus && matchesQuery;
+            });
+
+            tbody.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            filtered.forEach(job => {
+                const branchKey = job.branch || 'Main Office';
+                const branchMeta = BRANCH_INFO[branchKey] || BRANCH_INFO['Main Office'];
+                const specPills = [];
+                if (job.ram) specPills.push(`<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-200">${job.ram}</span>`);
+                if (job.ssd) specPills.push(`<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">${job.ssd}</span>`);
+                if (job.hdd) specPills.push(`<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">${job.hdd}</span>`);
+                if (job.cpu) specPills.push(`<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">${job.cpu}</span>`);
+                if (job.monSize) specPills.push(`<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-100 text-cyan-800 border border-cyan-200">${job.monSize}</span>`);
+                if (job.monPanel) specPills.push(`<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-200">${job.monPanel}</span>`);
+                if (job.monRes) specPills.push(`<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">${job.monRes}</span>`);
+                if (job.accType) specPills.push(`<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-100 text-violet-800 border border-violet-200">${job.accType}</span>`);
+                if (job.accCapacity) specPills.push(`<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">${job.accCapacity}</span>`);
+                if (job.accWarranty) specPills.push(`<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">${job.accWarranty}</span>`);
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-sky-50/50 transition';
+                tr.innerHTML = `
+                    <td class="px-4 py-3 whitespace-nowrap align-top">
+                        <div class="font-bold text-navy-900">${job.id}</div>
+                        <div class="text-xs text-slate-500">${job.date}</div>
+                        <span class="inline-flex items-center mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${branchMeta.badgeClass}">
+                            <i class="fa-solid fa-location-dot mr-1 text-[9px]"></i>${branchMeta.short}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 align-top">
+                        <div class="font-bold text-slate-800">${job.customerName}</div>
+                        <div class="text-xs text-slate-500"><i class="fa-solid fa-phone text-[10px] mr-1"></i>${job.customerMobile}</div>
+                    </td>
+                    <td class="px-4 py-3 align-top">
+                        <div class="font-bold text-navy-900 text-xs flex items-center gap-1.5">
+                            <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] uppercase">${job.deviceType}</span>
+                            <span>${job.deviceModel}</span>
+                        </div>
+                        ${specPills.length > 0 ? `<div class="flex flex-wrap gap-1 mt-1.5">${specPills.join('')}</div>` : ''}
+                        ${Array.isArray(job.parts) && job.parts.length > 0 ? `<div class="mt-1"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200"><i class="fa-solid fa-screwdriver-wrench text-[9px]"></i>Parts: ${formatPartsShort(job.parts)}</span></div>` : ''}
+                        <div class="text-xs text-slate-500 truncate max-w-[260px] mt-1" title="${job.problem}">${job.problem}</div>
+                        <div class="text-[10px] font-bold text-sky-700 mt-1 flex items-center gap-1">
+                            <i class="fa-solid fa-user-gear text-[9px]"></i> Engineer: ${job.engineerName || 'Unassigned'}
+                        </div>
+                    </td>
+                    <td class="px-4 py-3 text-right whitespace-nowrap align-top">
+                        <div class="font-extrabold text-navy-900">₹${Number(job.total || 0).toLocaleString('en-IN')}</div>
+                        <div class="text-[11px] font-semibold text-emerald-700">Paid: ₹${Number(job.advance || 0).toLocaleString('en-IN')}</div>
+                        <div class="text-xs font-extrabold ${Number(job.balance || 0) > 0 ? 'text-brand-orange' : 'text-emerald-600'}">
+                            ${Number(job.balance || 0) > 0 ? `Due: ₹${Number(job.balance).toLocaleString('en-IN')}` : 'Paid Full ✓'}
+                        </div>
+                    </td>
+                    <td class="px-4 py-3 text-center whitespace-nowrap align-top">
+                        <select onchange="quickUpdateStatus('${job.id}', this.value)" class="text-xs font-bold rounded-full px-3 py-1 border focus:ring-2 focus:ring-sky-500 outline-none cursor-pointer ${getStatusSelectClasses(job.status)}">
+                            <option value="Pending" ${job.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                            <option value="In Progress" ${job.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                            <option value="Ready" ${job.status === 'Ready' ? 'selected' : ''}>Ready</option>
+                            <option value="Delivered" ${job.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+                        </select>
+                    </td>
+                    <td class="px-4 py-3 text-center whitespace-nowrap align-top">
+                        <div class="inline-flex items-center gap-1.5">
+                            <button onclick="addPayment('${job.id}')" title="Add Payment / Clear Balance Due" class="w-8 h-8 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center transition shadow-sm">
+                                <i class="fa-solid fa-indian-rupee-sign text-xs"></i>
+                            </button>
+                            <button onclick="addAnotherDeviceForCustomer('${job.id}')" title="Add Another Device (Separate Bill)" class="w-8 h-8 rounded-lg bg-amber-500 hover:bg-amber-600 text-white flex items-center justify-center transition shadow-sm">
+                                <i class="fa-solid fa-plus text-xs"></i>
+                            </button>
+                            <button onclick="openPrintModal('${job.id}')" title="Print Invoice / Slip" class="w-8 h-8 rounded-lg bg-sky-600 hover:bg-sky-700 text-white flex items-center justify-center transition shadow-sm">
+                                <i class="fa-solid fa-print text-xs"></i>
+                            </button>
+                            <button onclick="sendWhatsApp('${job.id}')" title="Send WhatsApp Update" class="w-8 h-8 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center transition shadow-sm">
+                                <i class="fa-brands fa-whatsapp text-sm"></i>
+                            </button>
+                            <button onclick="editJob('${job.id}')" title="Edit Job Card" class="w-8 h-8 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center transition shadow-sm">
+                                <i class="fa-solid fa-pen text-xs"></i>
+                            </button>
+                            <button onclick="askDeleteJob('${job.id}')" title="Delete Job" class="w-8 h-8 rounded-lg bg-red-100 hover:bg-red-600 text-red-600 hover:text-white flex items-center justify-center transition">
+                                <i class="fa-solid fa-trash text-xs"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Quick Status Update from Table
+        function quickUpdateStatus(id, newStatus) {
+            const job = jobs.find(j => j.id === id);
+            if (!job) return;
+            job.status = newStatus;
+            persistJobs();
+            renderTable();
+            updateDashboard();
+            showToast(`Status updated to ${newStatus} for ${id}`);
+            if (document.getElementById('auto-wa-notify').checked && waConfig.mode !== 'direct') {
+                sendWhatsApp(id);
+            }
+        }
+        // WhatsApp API Config, Login & Log Helpers
+        function loadWaConfig() {
+            try {
+                const stored = localStorage.getItem(WA_CONFIG_KEY);
+                waConfig = stored ? JSON.parse(stored) : { mode: 'direct' };
+            } catch (e) {
+                waConfig = { mode: 'direct' };
+            }
+            updateWaHeaderBadge();
+        }
+
+        function loadWaLogs() {
+            try {
+                const stored = localStorage.getItem(WA_LOGS_KEY);
+                waLogs = stored ? JSON.parse(stored) : [];
+            } catch (e) {
+                waLogs = [];
+            }
+            renderWaLogs();
+        }
+
+        function addWaLog(entry) {
+            waLogs.unshift({
+                time: new Date().toLocaleString('en-IN'),
+                ...entry
+            });
+            if (waLogs.length > 50) waLogs.pop();
+            try {
+                localStorage.setItem(WA_LOGS_KEY, JSON.stringify(waLogs));
+            } catch (e) {}
+            renderWaLogs();
+        }
+
+        function clearWaLogs() {
+            waLogs = [];
+            try {
+                localStorage.removeItem(WA_LOGS_KEY);
+            } catch (e) {}
+            renderWaLogs();
+            showToast('WhatsApp message logs cleared.', 'info');
+        }
+
+        function renderWaLogs() {
+            const countEl = document.getElementById('wa-log-count');
+            const listEl = document.getElementById('wa-logs-list');
+            if (countEl) countEl.textContent = waLogs.length;
+            if (!listEl) return;
+
+            if (waLogs.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">No WhatsApp messages logged yet.</p>`;
+                return;
+            }
+            listEl.innerHTML = waLogs.map(log => {
+                const badgeClass = log.success ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800';
+                return `
+                    <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/70 text-xs flex justify-between items-start gap-2">
+                        <div>
+                            <div class="font-bold text-slate-800">${log.customer || 'Test User'} <span class="text-slate-400 font-normal">(${log.mobile})</span></div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">${log.note || ''}</div>
+                            <div class="text-[10px] text-slate-400 mt-1">${log.time} • Method: <strong>${log.method}</strong></div>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${badgeClass}">${log.status}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateWaHeaderBadge() {
+            const dot = document.getElementById('wa-status-dot');
+            const label = document.getElementById('wa-header-label');
+            if (!dot || !label) return;
+
+            if (waConfig.mode === 'meta' || waConfig.mode === 'custom') {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+                label.textContent = waConfig.mode === 'meta' ? 'WA API: Connected (Meta)' : 'WA API: Connected (Gateway)';
+            } else {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-300';
+                label.textContent = 'WA API: Off (wa.me)';
+            }
+        }
+
+        function openWaApiModal() {
+            // Populate saved values
+            const radios = document.getElementsByName('wa-mode');
+            radios.forEach(r => r.checked = (r.value === (waConfig.mode || 'direct')));
+            document.getElementById('wa-meta-phone-id').value = waConfig.metaPhoneId || '';
+            document.getElementById('wa-meta-version').value = waConfig.metaVersion || 'v21.0';
+            document.getElementById('wa-meta-token').value = waConfig.metaToken || '';
+            document.getElementById('wa-meta-waba-id').value = waConfig.metaWabaId || '';
+            document.getElementById('wa-custom-url').value = waConfig.customUrl || '';
+            document.getElementById('wa-custom-token').value = waConfig.customToken || '';
+            document.getElementById('wa-custom-sender').value = waConfig.customSender || '';
+
+            onWaModeChange();
+            switchWaTab('config');
+            renderWaLogs();
+            document.getElementById('wa-api-modal').classList.remove('hidden');
+        }
+
+        function closeWaApiModal() {
+            document.getElementById('wa-api-modal').classList.add('hidden');
+        }
+
+        function switchWaTab(tab) {
+            ['config', 'test', 'logs'].forEach(t => {
+                document.getElementById(`wa-panel-${t}`).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById(`wa-tab-${t}`);
+                if (t === tab) {
+                    btn.className = 'px-4 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-600 text-emerald-700 bg-white';
+                } else {
+                    btn.className = 'px-4 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-slate-500 hover:text-slate-700';
+                }
+            });
+        }
+
+        function onWaModeChange() {
+            const selected = document.querySelector('input[name="wa-mode"]:checked')?.value || 'direct';
+            document.getElementById('wa-meta-fields').classList.toggle('hidden', selected !== 'meta');
+            document.getElementById('wa-custom-fields').classList.toggle('hidden', selected !== 'custom');
+
+            ['direct', 'meta', 'custom'].forEach(m => {
+                const card = document.getElementById(`mode-card-${m}`);
+                if (card) {
+                    card.className = m === selected
+                        ? 'cursor-pointer border-2 border-emerald-500 bg-emerald-50/40 rounded-xl p-3 flex items-start gap-2.5 transition'
+                        : 'cursor-pointer border border-slate-200 rounded-xl p-3 flex items-start gap-2.5 transition hover:border-sky-300';
+                }
+            });
+        }
+
+        function saveWaApiConfig() {
+            const mode = document.querySelector('input[name="wa-mode"]:checked')?.value || 'direct';
+            const newConfig = { mode };
+
+            if (mode === 'meta') {
+                const phoneId = document.getElementById('wa-meta-phone-id').value.trim();
+                const version = document.getElementById('wa-meta-version').value.trim() || 'v21.0';
+                const token = document.getElementById('wa-meta-token').value.trim();
+                const wabaId = document.getElementById('wa-meta-waba-id').value.trim();
+                if (!phoneId || !token) {
+                    showToast('Please enter Phone Number ID and Access Token for Meta Cloud API.', 'error');
+                    return;
+                }
+                Object.assign(newConfig, { metaPhoneId: phoneId, metaVersion: version, metaToken: token, metaWabaId: wabaId });
+            } else if (mode === 'custom') {
+                const url = document.getElementById('wa-custom-url').value.trim();
+                const token = document.getElementById('wa-custom-token').value.trim();
+                const sender = document.getElementById('wa-custom-sender').value.trim();
+                if (!url || !token) {
+                    showToast('Please enter Endpoint URL and API Key/Token for Custom Gateway.', 'error');
+                    return;
+                }
+                Object.assign(newConfig, { customUrl: url, customToken: token, customSender: sender });
+            }
+
+            waConfig = newConfig;
+            try {
+                localStorage.setItem(WA_CONFIG_KEY, JSON.stringify(waConfig));
+            } catch (e) {}
+            updateWaHeaderBadge();
+            showToast(mode === 'direct' ? 'Switched to Direct Link (wa.me) mode.' : 'WhatsApp API Login saved & connected!', 'success');
+            closeWaApiModal();
+        }
+
+        function disconnectWaApi() {
+            waConfig = { mode: 'direct' };
+            try {
+                localStorage.removeItem(WA_CONFIG_KEY);
+            } catch (e) {}
+            updateWaHeaderBadge();
+            openWaApiModal();
+            showToast('Disconnected from WhatsApp API. Reverted to wa.me mode.', 'info');
+        }
+
+        function showWaFallbackToast(message, waUrl) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-xs font-semibold flex flex-col gap-2 max-w-xs';
+            toast.innerHTML = `
+                <div class="flex items-start gap-2">
+                    <i class="fa-solid fa-triangle-exclamation text-amber-400 mt-0.5"></i>
+                    <span>${message}</span>
+                </div>
+                <a href="${waUrl}" target="_blank" class="bg-emerald-600 hover:bg-emerald-500 text-white text-center px-3 py-1.5 rounded-lg font-bold transition">
+                    <i class="fa-brands fa-whatsapp mr-1"></i> Open in wa.me Fallback
+                </a>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 7000);
+        }
+
+        async function dispatchWhatsAppMessage(phone, plainText, customerName = 'Customer') {
+            const formattedPhone = phone.replace(/\D/g, '');
+            const targetPhone = formattedPhone.length === 10 ? `91${formattedPhone}` : formattedPhone;
+            const waUrl = `https://wa.me/${targetPhone}?text=${encodeURIComponent(plainText)}`;
+
+            if (!waConfig.mode || waConfig.mode === 'direct') {
+                window.open(waUrl, '_blank');
+                addWaLog({ customer: customerName, mobile: targetPhone, method: 'wa.me', status: 'Opened', success: true, note: 'Opened in WhatsApp Web/App' });
+                return { ok: true, method: 'wa.me' };
+            }
+
+            try {
+                if (waConfig.mode === 'meta') {
+                    const url = `https://graph.facebook.com/${waConfig.metaVersion || 'v21.0'}/${waConfig.metaPhoneId}/messages`;
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${waConfig.metaToken}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            messaging_product: 'whatsapp',
+                            to: targetPhone,
+                            type: 'text',
+                            text: { body: plainText }
+                        })
+                    });
+                    if (!res.ok) {
+                        const errData = await res.json().catch(() => ({}));
+                        throw new Error(errData?.error?.message || `HTTP ${res.status}`);
+                    }
+                    addWaLog({ customer: customerName, mobile: targetPhone, method: 'Meta Cloud API', status: 'Sent', success: true, note: 'Delivered via Meta Graph API' });
+                    showToast(`WhatsApp API message sent to ${customerName}!`, 'success');
+                    return { ok: true, method: 'Meta Cloud API' };
+                } else if (waConfig.mode === 'custom') {
+                    const res = await fetch(waConfig.customUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${waConfig.customToken}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            to: targetPhone,
+                            token: waConfig.customToken,
+                            from: waConfig.customSender || undefined,
+                            body: plainText
+                        })
+                    });
+                    if (!res.ok) {
+                        throw new Error(`HTTP ${res.status}`);
+                    }
+                    addWaLog({ customer: customerName, mobile: targetPhone, method: 'Custom Gateway', status: 'Sent', success: true, note: 'Delivered via Custom Gateway API' });
+                    showToast(`WhatsApp API message sent to ${customerName}!`, 'success');
+                    return { ok: true, method: 'Custom Gateway' };
+                }
+            } catch (err) {
+                addWaLog({ customer: customerName, mobile: targetPhone, method: waConfig.mode, status: 'Fallback', success: false, note: err.message });
+                showWaFallbackToast(`API Error (${err.message}). Use direct wa.me link:`, waUrl);
+                return { ok: false, error: err.message };
+            }
+        }
+
+        // Edit Job Card
+        function editJob(id) {
+            const job = jobs.find(j => j.id === id);
+            if (!job) return;
+            document.getElementById('edit-job-id').value = job.id;
+            document.getElementById('job-id').value = job.id;
+            document.getElementById('job-date').value = job.date;
+            document.getElementById('job-status').value = job.status;
+            document.getElementById('job-branch').value = job.branch || 'Main Office';
+            document.getElementById('device-type').value = job.deviceType;
+            onDeviceTypeChange();
+            document.getElementById('cust-name').value = job.customerName;
+            document.getElementById('cust-mobile').value = job.customerMobile;
+            document.getElementById('cust-address').value = job.customerAddress;
+            document.getElementById('device-model').value = job.deviceModel;
+            document.getElementById('device-serial').value = job.deviceSerial === 'N/A' ? '' : job.deviceSerial;
+            document.getElementById('spec-ram').value = job.ram || '';
+            document.getElementById('spec-ssd').value = job.ssd || '';
+            document.getElementById('spec-hdd').value = job.hdd || '';
+            document.getElementById('spec-cpu').value = job.cpu || '';
+            document.getElementById('spec-mon-size').value = job.monSize || '';
+            document.getElementById('spec-mon-panel').value = job.monPanel || '';
+            document.getElementById('spec-mon-res').value = job.monRes || '';
+            document.getElementById('spec-acc-type').value = job.accType || '';
+            document.getElementById('spec-acc-capacity').value = job.accCapacity || '';
+            document.getElementById('spec-acc-warranty').value = job.accWarranty || '';
+            document.getElementById('service-engineer').value = job.engineerName === 'Unassigned' ? '' : (job.engineerName || '');
+            document.getElementById('problem-desc').value = job.problem;
+            loadPartsIntoForm(job.parts || []);
+            document.getElementById('repair-cost').value = job.repairCost;
+            document.getElementById('gst-toggle').checked = !!job.gstEnabled;
+            document.getElementById('advance-paid').value = job.advance;
+            updateSpecPreview();
+            calculateBilling();
+            document.getElementById('form-title').textContent = `Edit Job Card (${job.id})`;
+            document.getElementById('save-btn').innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Update Job Card';
+            document.getElementById('job-form-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // WhatsApp Update Link / API Dispatch
+        function sendWhatsApp(id) {
+            const job = jobs.find(j => j.id === id);
+            if (!job) return;
+
+            const branchMeta = BRANCH_INFO[job.branch || 'Main Office'] || BRANCH_INFO['Main Office'];
+            const specsLine = formatSpecsSummary(job);
+            const partsLine = Array.isArray(job.parts) && job.parts.length > 0
+                ? `*New/Replaced Parts:* ${job.parts.map(p => `${p.name}${p.qty > 1 ? ` x${p.qty}` : ''} (${p.warranty})`).join(', ')}\n`
+                : '';
+            const plainMessage =
+                `*Insta Infoservices - Service Update*\n` +
+                `Hello *${job.customerName}*,\n` +
+                `Your service request update is below:\n\n` +
+                `*Job ID:* ${job.id}\n` +
+                `*Branch:* ${branchMeta.label}\n` +
+                `*Device:* ${job.deviceType} - ${job.deviceModel}\n` +
+                `*Specs:* ${specsLine}\n` +
+                partsLine +
+                `*Engineer:* ${job.engineerName || 'Unassigned'}\n` +
+                `*Status:* *${job.status}*\n` +
+                `*Total Amount:* ₹${job.total}\n` +
+                `*Balance Due:* *₹${job.balance}*\n\n` +
+                `Thank you for choosing *Insta Infoservices*!\n` +
+                `📍 ${branchMeta.address}\n` +
+                `📞 9572885553 / 6207316810`;
+
+            dispatchWhatsAppMessage(job.customerMobile, plainMessage, job.customerName);
+        }
+
+        // Delete Modal Logic
+        function askDeleteJob(id) {
+            pendingDeleteId = id;
+            document.getElementById('delete-modal').classList.remove('hidden');
+            document.getElementById('confirm-delete-btn').onclick = () => {
+                jobs = jobs.filter(j => j.id !== pendingDeleteId);
+                persistJobs();
+                renderTable();
+                updateDashboard();
+                closeDeleteModal();
+                showToast(`Job ${pendingDeleteId} deleted.`, 'info');
+            };
+        }
+
+        function closeDeleteModal() {
+            pendingDeleteId = null;
+            document.getElementById('delete-modal').classList.add('hidden');
+        }
+
+        // Open Print Modal & Populate Invoice
+        function openPrintModal(id) {
+            const job = jobs.find(j => j.id === id);
+            if (!job) return;
+
+            const branchMeta = BRANCH_INFO[job.branch || 'Main Office'] || BRANCH_INFO['Main Office'];
+            document.getElementById('inv-branch-name').textContent = branchMeta.label;
+            document.getElementById('inv-branch-address').textContent = branchMeta.address;
+            document.getElementById('inv-job-id').textContent = job.id;
+            document.getElementById('inv-date').textContent = job.date;
+            document.getElementById('inv-status').textContent = job.status;
+            document.getElementById('inv-engineer').textContent = job.engineerName || 'Unassigned';
+            document.getElementById('inv-cust-name').textContent = job.customerName;
+            document.getElementById('inv-cust-mobile').textContent = job.customerMobile;
+            document.getElementById('inv-cust-address').textContent = job.customerAddress;
+            document.getElementById('inv-device-type').textContent = job.deviceType;
+            document.getElementById('inv-device-model').textContent = job.deviceModel;
+            document.getElementById('inv-device-serial').textContent = job.deviceSerial;
+            document.getElementById('inv-specs-text').textContent = formatSpecsSummary(job);
+
+            const partsSection = document.getElementById('inv-parts-section');
+            const partsTbody = document.getElementById('inv-parts-tbody');
+            if (Array.isArray(job.parts) && job.parts.length > 0) {
+                partsSection.classList.remove('hidden');
+                partsTbody.innerHTML = job.parts.map((p, idx) => `
+                    <tr>
+                        <td class="border border-slate-300 px-2 py-1.5 text-center">${idx + 1}</td>
+                        <td class="border border-slate-300 px-2 py-1.5 font-semibold">${p.name}</td>
+                        <td class="border border-slate-300 px-2 py-1.5 font-mono text-[10px]">${p.serial || '—'}</td>
+                        <td class="border border-slate-300 px-2 py-1.5 text-center">${p.warranty || 'No Warranty'}</td>
+                        <td class="border border-slate-300 px-2 py-1.5 text-center">${p.qty || 1}</td>
+                        <td class="border border-slate-300 px-2 py-1.5 text-right">₹${Number(p.price || 0).toLocaleString('en-IN')}</td>
+                        <td class="border border-slate-300 px-2 py-1.5 text-right font-bold">₹${Number((p.qty || 1) * (p.price || 0)).toLocaleString('en-IN')}</td>
+                    </tr>
+                `).join('');
+            } else {
+                partsSection.classList.add('hidden');
+                partsTbody.innerHTML = '';
+            }
+
+            document.getElementById('inv-problem').textContent = job.problem;
+            document.getElementById('inv-subtotal').textContent = `₹${Number(job.repairCost).toLocaleString('en-IN')}`;
+
+            const gstRow = document.getElementById('inv-gst-row');
+            if (job.gstEnabled) {
+                gstRow.classList.remove('hidden');
+                document.getElementById('inv-gst').textContent = `₹${Number(job.gstAmount).toLocaleString('en-IN')}`;
+            } else {
+                gstRow.classList.add('hidden');
+            }
+
+            document.getElementById('inv-total').textContent = `₹${Number(job.total).toLocaleString('en-IN')}`;
+            document.getElementById('inv-advance').textContent = `₹${Number(job.advance).toLocaleString('en-IN')}`;
+            document.getElementById('inv-balance').textContent = `₹${Number(job.balance).toLocaleString('en-IN')}`;
+
+            // Populate tear-off Device Sticker Tag Slip
+            document.getElementById('tag-job-id').textContent = job.id;
+            document.getElementById('tag-cust-name').textContent = job.customerName;
+            document.getElementById('tag-cust-mobile').textContent = job.customerMobile;
+            document.getElementById('tag-device').textContent = `${job.deviceType} - ${job.deviceModel}`;
+            document.getElementById('tag-problem').textContent = job.problem;
+            document.getElementById('tag-date').textContent = job.date;
+            document.getElementById('tag-engineer').textContent = job.engineerName || 'Unassigned';
+
+            document.getElementById('print-modal').classList.remove('hidden');
+        }
+
+        function closePrintModal() {
+            document.getElementById('print-modal').classList.add('hidden');
+        }
+
+        // Toast Notification Helper
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-red-600 text-white',
+                info: 'bg-sky-700 text-white'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                info: 'fa-circle-info'
+            };
+            const toast = document.createElement('div');
+            toast.className = `${colors[type] || colors.success} px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold flex items-center gap-2 transition-all duration-300`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.success}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3500);
+        }
+
+        // Quick Add Payment / Clear Balance Due Modal Logic
+        let paymentJobId = null;
+
+        function addPayment(id) {
+            const job = jobs.find(j => j.id === id);
+            if (!job) return;
+            paymentJobId = id;
+            const modal = document.getElementById('payment-modal');
+            document.getElementById('pay-job-info').textContent = `${job.id} - ${job.customerName}`;
+            document.getElementById('pay-total').textContent = `₹${Number(job.total || 0).toLocaleString('en-IN')}`;
+            document.getElementById('pay-paid').textContent = `₹${Number(job.advance || 0).toLocaleString('en-IN')}`;
+            document.getElementById('pay-due').textContent = `₹${Number(job.balance || 0).toLocaleString('en-IN')}`;
+            document.getElementById('pay-amount-input').value = Number(job.balance || 0) > 0 ? Number(job.balance) : '';
+            modal.classList.remove('hidden');
+            document.getElementById('pay-amount-input').focus();
+        }
+
+        function closePaymentModal() {
+            paymentJobId = null;
+            document.getElementById('payment-modal').classList.add('hidden');
+        }
+
+        function submitAddPayment(event) {
+            event.preventDefault();
+            if (!paymentJobId) return;
+            const job = jobs.find(j => j.id === paymentJobId);
+            if (!job) return;
+
+            const addAmt = parseFloat(document.getElementById('pay-amount-input').value) || 0;
+            if (addAmt <= 0) {
+                showToast('Please enter a valid payment amount greater than 0.', 'error');
+                return;
+            }
+
+            job.advance = (Number(job.advance) || 0) + addAmt;
+            job.balance = Math.max(0, (Number(job.total) || 0) - job.advance);
+
+            persistJobs();
+            renderTable();
+            updateDashboard();
+            closePaymentModal();
+            showToast(`₹${addAmt.toLocaleString('en-IN')} payment added to ${job.id}! Remaining Due: ₹${job.balance.toLocaleString('en-IN')}`, 'success');
+        }
+
+        // --- Voice Command Entry (Web Speech API) ---
+        let voiceRecognition = null;
+        let isVoiceListening = false;
+
+        function toggleVoiceEntry() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                showToast('Aapke browser mein Voice Recognition supported nahi hai. Please Google Chrome ya Edge use karein.', 'error');
+                return;
+            }
+
+            if (isVoiceListening && voiceRecognition) {
+                voiceRecognition.stop();
+                return;
+            }
+
+            const btn = document.getElementById('voice-entry-btn');
+            const icon = document.getElementById('voice-entry-icon');
+            const label = document.getElementById('voice-entry-label');
+            const statusBar = document.getElementById('voice-status-bar');
+            const statusText = document.getElementById('voice-status-text');
+            const lang = document.getElementById('voice-lang')?.value || 'en-IN';
+
+            voiceRecognition = new SpeechRecognition();
+            voiceRecognition.lang = lang;
+            voiceRecognition.interimResults = false;
+            voiceRecognition.maxAlternatives = 1;
+
+            voiceRecognition.onstart = () => {
+                isVoiceListening = true;
+                btn.className = 'text-xs bg-red-600 hover:bg-red-700 text-white font-extrabold px-3 py-1.5 rounded-lg shadow-sm transition flex items-center gap-1.5 animate-pulse';
+                icon.className = 'fa-solid fa-stop';
+                label.textContent = 'Stop Listening';
+                statusBar.classList.remove('hidden');
+                statusText.textContent = 'Sun raha hoon... Customer Name, Mobile No., Device, RAM/SSD aur Problem boliye.';
+            };
+
+            voiceRecognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript.trim();
+                statusText.textContent = `Heard: "${transcript}"`;
+                parseAndFillVoiceEntry(transcript);
+            };
+
+            voiceRecognition.onerror = (event) => {
+                showToast(`Voice error: ${event.error}. Mic permission check karein.`, 'error');
+            };
+
+            voiceRecognition.onend = () => {
+                isVoiceListening = false;
+                btn.className = 'text-xs bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold px-3 py-1.5 rounded-lg shadow-sm transition flex items-center gap-1.5';
+                icon.className = 'fa-solid fa-microphone';
+                label.textContent = 'Voice Entry (बोलकर भरें)';
+            };
+
+            voiceRecognition.start();
+        }
+
+        function parseAndFillVoiceEntry(rawText) {
+            const text = rawText.trim();
+            const lower = text.toLowerCase();
+            let filled = [];
+
+            // 1. Extract 10-digit mobile number (even if spoken with spaces)
+            const digitsOnly = text.replace(/\D/g, '');
+            const mobileMatch = digitsOnly.match(/\d{10}/);
+            if (mobileMatch) {
+                document.getElementById('cust-mobile').value = mobileMatch[0];
+                filled.push('Mobile');
+            }
+
+            // 2. Detect Device Type
+            const deviceKeywords = [
+                { key: 'cartridge', val: 'Cartridge Refill' },
+                { key: 'refill', val: 'Cartridge Refill' },
+                { key: 'toner', val: 'Cartridge Refill' },
+                { key: 'laptop', val: 'Laptop' },
+                { key: 'लैपटॉप', val: 'Laptop' },
+                { key: 'desktop', val: 'Desktop Computer' },
+                { key: 'computer', val: 'Desktop Computer' },
+                { key: 'printer', val: 'Printer' },
+                { key: 'प्रिंटर', val: 'Printer' },
+                { key: 'monitor', val: 'Monitor' },
+                { key: 'cctv', val: 'CCTV / DVR / NVR' },
+                { key: 'camera', val: 'CCTV / DVR / NVR' },
+                { key: 'speaker', val: 'Speaker / Gaming Machine' }
+            ];
+            for (const item of deviceKeywords) {
+                if (lower.includes(item.key)) {
+                    document.getElementById('device-type').value = item.val;
+                    onDeviceTypeChange();
+                    filled.push('Device');
+                    break;
+                }
+            }
+
+            // 3. Detect RAM
+            const ramMatch = lower.match(/\b(2|4|8|16|32|64)\s*gb\s*ram\b/);
+            if (ramMatch) {
+                const size = ramMatch[1];
+                const ramSelect = document.getElementById('spec-ram');
+                const opt = Array.from(ramSelect.options).find(o => o.value.startsWith(`${size} GB`));
+                if (opt) {
+                    ramSelect.value = opt.value;
+                    filled.push('RAM');
+                }
+            }
+
+            // 4. Detect SSD
+            const ssdMatch = lower.match(/\b(120|128|240|256|480|512)\s*gb\s*ssd\b|\b(1|2)\s*tb\s*(ssd|nvme)\b/);
+            if (ssdMatch) {
+                const ssdSelect = document.getElementById('spec-ssd');
+                const target = ssdMatch[1] ? `${ssdMatch[1]} GB` : `${ssdMatch[2]} TB`;
+                const opt = Array.from(ssdSelect.options).find(o => o.value.startsWith(target));
+                if (opt) {
+                    ssdSelect.value = opt.value;
+                    filled.push('SSD');
+                }
+            }
+
+            // 5. Extract Customer Name (first phrase before mobile/number/device keywords)
+            const nameSplit = text.split(/\b(mobile|number|phone|laptop|desktop|computer|printer|cartridge|monitor|cctv|\d{5,})\b/i);
+            const candidateName = (nameSplit[0] || '').replace(/^(name|customer|naam)\s+/i, '').trim();
+            if (candidateName && candidateName.length >= 2 && candidateName.length <= 40) {
+                document.getElementById('cust-name').value = candidateName.replace(/\b\w/g, c => c.toUpperCase());
+                filled.push('Name');
+            }
+
+            // 6. Store full spoken text in Problem Description so nothing is lost
+            document.getElementById('problem-desc').value = text;
+            filled.push('Problem');
+
+            updateSpecPreview();
+            showToast(`Voice entry filled: ${filled.join(', ')}`, 'success');
+        }
+    </script>
+
+    <!-- Automatic Live Cloud Sync Module (Firebase Firestore) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const syncDot = document.getElementById('cloud-sync-dot');
+        const syncLabel = document.getElementById('cloud-sync-label');
+        const setSyncUI = (state, text) => {
+            if (!syncDot || !syncLabel) return;
+            syncLabel.textContent = text;
+            syncDot.className = state === 'online'
+                ? 'w-2 h-2 rounded-full bg-emerald-300 animate-pulse'
+                : (state === 'error' ? 'w-2 h-2 rounded-full bg-red-400' : 'w-2 h-2 rounded-full bg-amber-300 animate-pulse');
+        };
+
+        try {
+            const appId = typeof __app_id !== 'undefined' ? __app_id : 'insta-infoservices-default';
+            const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+            if (!firebaseConfig) {
+                setSyncUI('error', 'Local Only');
+            } else {
+                const app = initializeApp(firebaseConfig);
+                const db = getFirestore(app);
+                const auth = getAuth(app);
+
+                // Authenticate first before any Firestore operations
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                const user = auth.currentUser;
+                if (!user) {
+                    setSyncUI('error', 'Auth Offline');
+                } else {
+                    // Use strict public artifact path so Computer & Mobile stay synced
+                    const jobsCol = collection(db, 'artifacts', appId, 'public', 'data', 'jobs');
+                    let isApplyingRemote = false;
+
+                    // Push all local jobs to cloud on initial sync if cloud is empty
+                    const pushJobToCloud = async (job) => {
+                        if (!user || !job || !job.id) return;
+                        try {
+                            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'jobs', job.id), {
+                                ...job,
+                                updatedAt: Date.now()
+                            });
+                        } catch (err) {
+                            console.error('Cloud save error:', err);
+                        }
+                    };
+
+                    const deleteJobFromCloud = async (jobId) => {
+                        if (!user || !jobId) return;
+                        try {
+                            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'jobs', jobId));
+                        } catch (err) {
+                            console.error('Cloud delete error:', err);
+                        }
+                    };
+
+                    // Real-time listener: updates UI immediately when any device makes a change
+                    onSnapshot(jobsCol, (snapshot) => {
+                        if (snapshot.empty) {
+                            if (Array.isArray(jobs) && jobs.length > 0) {
+                                jobs.forEach(j => pushJobToCloud(j));
+                            }
+                            setSyncUI('online', 'Live Sync: On');
+                            return;
+                        }
+                        const remoteJobs = [];
+                        snapshot.forEach(d => remoteJobs.push(d.data()));
+                        remoteJobs.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+                        isApplyingRemote = true;
+                        jobs = remoteJobs;
+                        try {
+                            localStorage.setItem(STORAGE_KEY, JSON.stringify(remoteJobs));
+                        } catch (e) {}
+                        if (typeof renderTable === 'function') renderTable();
+                        if (typeof updateDashboard === 'function') updateDashboard();
+                        isApplyingRemote = false;
+                        setSyncUI('online', 'Live Sync: On');
+                    }, (error) => {
+                        console.error('Live sync listener error:', error);
+                        setSyncUI('error', 'Sync Offline');
+                    });
+
+                    // Hook into existing persistJobs so every Save/Edit/Payment/Status change syncs live
+                    const originalPersistJobs = window.persistJobs;
+                    window.persistJobs = function () {
+                        if (typeof originalPersistJobs === 'function') originalPersistJobs();
+                        if (isApplyingRemote || !user) return;
+                        if (Array.isArray(jobs)) {
+                            jobs.forEach(j => pushJobToCloud(j));
+                        }
+                    };
+
+                    // Hook delete confirmation to also remove from cloud
+                    const originalAskDelete = window.askDeleteJob;
+                    if (typeof originalAskDelete === 'function') {
+                        window.askDeleteJob = function (id) {
+                            originalAskDelete(id);
+                            const btn = document.getElementById('confirm-delete-btn');
+                            if (btn) {
+                                const prevHandler = btn.onclick;
+                                btn.onclick = () => {
+                                    if (typeof prevHandler === 'function') prevHandler();
+                                    deleteJobFromCloud(id);
+                                };
+                            }
+                        };
+                    }
+                }
+            }
+        } catch (err) {
+            console.error('Live sync init failed:', err);
+            setSyncUI('error', 'Local Only');
+        }
+    </script>
+
+    <!-- Add Payment / Balance Due Modal -->
+    <div id="payment-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden">
+            <div class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-5 py-3.5 flex justify-between items-center">
+                <span class="font-bold text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-indian-rupee-sign"></i> Add Payment (पेमेंट जोड़ें)
+                </span>
+                <button type="button" onclick="closePaymentModal()" class="text-white/80 hover:text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="submitAddPayment(event)" class="p-5 space-y-4">
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1">
+                    <div class="font-extrabold text-navy-900 text-sm" id="pay-job-info"></div>
+                    <div class="flex justify-between"><span>Total Bill:</span><strong id="pay-total">₹0</strong></div>
+                    <div class="flex justify-between text-emerald-700"><span>Already Paid:</span><strong id="pay-paid">₹0</strong></div>
+                    <div class="flex justify-between text-brand-orange border-t border-slate-200 pt-1"><span>Balance Due:</span><strong id="pay-due">₹0</strong></div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Amount Received Now (₹)</label>
+                    <input type="number" id="pay-amount-input" min="1" step="1" required placeholder="Enter amount" class="w-full border border-emerald-300 rounded-lg px-3 py-2 text-base font-extrabold text-emerald-900 focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closePaymentModal()" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm">
+                        <i class="fa-solid fa-check mr-1"></i> Save Payment
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
